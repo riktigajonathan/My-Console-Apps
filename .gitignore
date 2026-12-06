@@ -23,6 +23,7 @@ bld/
 [Ll]og/
 [Ll]ogs/
 .vs/
+launch.json
 
 # .NET Core
 project.lock.json
