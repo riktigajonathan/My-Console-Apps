@@ -13,10 +13,30 @@ namespace Retail_Tycoon
         /// The floor in which the object currently is inside of
         /// </summary>
         public Floor? CurrentFloor = null;
+        private int floorIndex = 0;
 
-        public void EnterBuilding(Building building) => EnterFloor(building.Floors[0]);
+        public Object() { }
 
-        public void ExitBuilding(Building building) => ExitFloor();
+        public Object(List<Tile> tiles)
+        {
+            Tiles = tiles;
+        }
+
+        public void EnterBuilding(Building building, int floorIndex = 0)
+        {
+            if (floorIndex >= building.Floors.Count)
+                floorIndex = 0;
+
+            this.floorIndex = floorIndex;
+            
+            EnterFloor(building.Floors[floorIndex]);
+        }
+
+        public void ExitBuilding(Building building) 
+        {
+            floorIndex = 0;
+            ExitFloor(); 
+        }
 
         public void EnterFloor(Floor floor)
         {
@@ -32,12 +52,18 @@ namespace Retail_Tycoon
             CurrentFloor = null;
         }
 
+        public void Move(Vector2 movement)
+        {
+            Position += movement;
+        }
+
         public void Draw()
         {
             foreach (var tile in Tiles) 
             {
                 var drawTile = tile;
                 drawTile.Position += Position;
+                drawTile.Z += 1 + floorIndex;
 
                 // adjust the posittion out of the floor's wall
                 if (CurrentFloor != null)

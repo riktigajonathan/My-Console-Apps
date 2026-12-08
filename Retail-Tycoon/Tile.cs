@@ -8,6 +8,7 @@ namespace Retail_Tycoon
     internal struct Tile
     {
         public Vector2 Position = Vector2.Zero;
+        public int Z = 0;
         public TileVisual Visual = new();
 
         public Tile(Vector2 pos, TileVisual visual)

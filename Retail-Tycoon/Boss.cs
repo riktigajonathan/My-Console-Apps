@@ -24,10 +24,5 @@ namespace Retail_Tycoon
             if (Keybinds.ContainsKey(pressedKey))
                 Keybinds[pressedKey].Invoke();
         }
-
-        public void Move(Vector2 movement)
-        {
-            Position += movement;
-        }
     }
 }

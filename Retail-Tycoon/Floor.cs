@@ -29,7 +29,7 @@ namespace Retail_Tycoon
             {
                 for (int j = 0; j < size.Y; j++)
                 {
-                    TileVisual visual = new();
+                    TileVisual visual = new(' ');
 
                     bool isYEdge = j == 0 || j == size.Y - 1;
                     bool isXEdge = i == 0 || i == size.X - 1;
@@ -62,7 +62,9 @@ namespace Retail_Tycoon
         {
             foreach (Tile tile in Tiles)
             {
-                tile.Draw();
+                var drawTile = tile;
+
+                drawTile.Draw();
             }
 
             foreach (Object obj in Objects)
