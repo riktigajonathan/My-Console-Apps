@@ -11,7 +11,10 @@ namespace Retail_Tycoon
 
         public Dictionary<ConsoleKey, Action> Keybinds = new();
 
-        public Boss() : base()
+        public Boss() : base() => Init();
+        public Boss(List<Tile> tiles) : base(tiles) => Init();
+
+        private void Init()
         {
             Keybinds.Add(ConsoleKey.W, () => Move(new Vector2(0, -1)));
             Keybinds.Add(ConsoleKey.A, () => Move(new Vector2(-1, 0)));

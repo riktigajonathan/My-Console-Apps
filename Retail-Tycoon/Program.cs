@@ -27,7 +27,7 @@ namespace Retail_Tycoon
                 }
 
                 // update
-                
+
 
                 // drawing
                 store.DrawFloor();

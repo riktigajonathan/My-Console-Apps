@@ -11,7 +11,13 @@ namespace Retail_Tycoon
         public float Health = 0;
         public Emotion Emotion = new Emotion(60, 20);
 
-        public Person() : base() { }
+        public Person() : base() => Init();
+        public Person(List<Tile> tiles) : base(tiles) => Init();
+
+        private void Init()
+        {
+            //
+        }
     }
 
     struct Emotion
