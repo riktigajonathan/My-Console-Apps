@@ -18,8 +18,19 @@ namespace Retail_Tycoon
 
             while (true)
             {
-                store.DrawFloor();
+                // handle input
+                if (Console.KeyAvailable)
+                {
+                    var keyInfo = Console.ReadKey(true);
 
+                    player.ProcessInput(keyInfo.Key);
+                }
+
+                // update
+                
+
+                // drawing
+                store.DrawFloor();
                 Screen.Flush();
             }
         }

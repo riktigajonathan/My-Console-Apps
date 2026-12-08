@@ -7,19 +7,19 @@ namespace Retail_Tycoon
 {
     internal struct Tile
     {
-        public Vector2 Pos = Vector2.Zero;
+        public Vector2 Position = Vector2.Zero;
         public TileVisual Visual = new();
 
         public Tile(Vector2 pos, TileVisual visual)
         {
-            Pos = pos;
+            Position = pos;
 
             Visual = visual;
         }
 
         public Tile(Vector2 pos, char charVisual = '?', ConsoleColor foregroundColor = ConsoleColor.White, ConsoleColor backgroundColor = ConsoleColor.Black)
         {
-            Pos = pos;
+            Position = pos;
 
             Visual = new(charVisual, foregroundColor, backgroundColor);
         }

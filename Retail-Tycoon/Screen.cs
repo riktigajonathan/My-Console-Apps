@@ -30,7 +30,7 @@ namespace Retail_Tycoon
         {
             foreach (var tile in Tiles)
             {
-                Console.SetCursorPosition((int)(tile.Pos.X*2), (int)tile.Pos.Y);
+                Console.SetCursorPosition((int)(tile.Position.X*2), (int)tile.Position.Y);
                 Console.ForegroundColor = tile.Visual.ForegroundColor;
                 Console.BackgroundColor = tile.Visual.BackgroundColor;
                 Console.Write(tile.Visual.CharVisual);
