@@ -8,13 +8,20 @@ namespace Retail_Tycoon
         {
             Screen.Init();
             
+            // initialize player
             Boss player = new Boss();
             player.Tiles.Add(new Tile(Vector2.Zero, 'O'));
 
-            var store = new Store(new Vector2(10,2));
+            // create and walk into store
+            var store = new Store(new Vector2(10,5));
             player.OwnedBuildings.Add(store);
-
             player.EnterBuilding(store);
+
+            // add objects to store
+            store.AddObject(new Object(new Tile(
+                new Vector2(5,2),
+                'r'
+            )));
 
             while (true)
             {
@@ -25,9 +32,6 @@ namespace Retail_Tycoon
 
                     player.ProcessInput(keyInfo.Key);
                 }
-
-                // update
-
 
                 // drawing
                 store.DrawFloor();

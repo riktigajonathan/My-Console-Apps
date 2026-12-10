@@ -17,16 +17,18 @@ namespace Retail_Tycoon
             }
         }
 
+        public void AddObject(Object obj, int floorIndex = 0)
+        {
+            if (floorIndex >= Floors.Count) return;
+
+            Floors[floorIndex].AddObject(obj);
+        }
+
         public void DrawFloor(int floorIndex = 0)
         {
             if (floorIndex >= Floors.Count) return;
 
             Floors[floorIndex].Draw();
-        }
-
-        public void DrawFloor(Floor floor)
-        {
-            DrawFloor(IndexOf(floor));
         }
 
         public int IndexOf(Floor floor) => Floors.IndexOf(floor);

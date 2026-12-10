@@ -15,11 +15,28 @@ namespace Retail_Tycoon
         public Floor? CurrentFloor = null;
         private int floorIndex = 0;
 
-        public Object() { }
+        public int id = 0;
+        public static int count = 0;
+
+        public Object() => Init();
+
+        public Object(Tile tile)
+        {
+            Tiles.Add(tile);
+            Init();
+        }
 
         public Object(List<Tile> tiles)
         {
             Tiles = tiles;
+            Init();
+        }
+
+        private void Init()
+        {
+            // give every tile a unique id
+            id = count;
+            count++;
         }
 
         public void EnterBuilding(Building building, int floorIndex = 0)
@@ -52,9 +69,43 @@ namespace Retail_Tycoon
             CurrentFloor = null;
         }
 
-        public void Move(Vector2 movement)
+        public bool Move(Vector2 movement)
         {
+            Vector2 oldPosition = Position;
             Position += movement;
+
+            if (TouchingObject(CurrentFloor.Objects)) 
+            {
+                Position = oldPosition;
+                return false;
+            }
+
+            return true;
+        }
+
+        public bool TouchingObject(List<Object> objects)
+        {
+            foreach (Object obj in objects)
+            {
+                if (obj.id != id && TouchingObject(obj))
+                    return true;
+            }
+            return false;
+        }
+
+        public bool TouchingObject(Object obj)
+        {
+            foreach (Tile tile in Tiles) 
+            {
+                foreach (Tile targetTile in obj.Tiles)
+                {
+                    if (tile.Position == targetTile.Position)
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         public void Draw()
