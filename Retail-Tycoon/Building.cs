@@ -20,7 +20,7 @@ namespace Retail_Tycoon
         public void AddObject(Object obj, int floorIndex = 0)
         {
             if (floorIndex >= Floors.Count) return;
-
+            
             Floors[floorIndex].AddObject(obj);
         }
 

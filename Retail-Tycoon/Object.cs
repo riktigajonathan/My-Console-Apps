@@ -95,16 +95,22 @@ namespace Retail_Tycoon
 
         public bool TouchingObject(Object obj)
         {
-            foreach (Tile tile in Tiles) 
+            if (obj.id == id)
+                return false;
+
+            foreach (Tile tile in Tiles)
             {
+                Vector2 tilePosition = tile.Position + Position;
+
                 foreach (Tile targetTile in obj.Tiles)
                 {
-                    if (tile.Position == targetTile.Position)
-                    {
+                    Vector2 targetPosition = targetTile.Position + obj.Position;
+
+                    if (tilePosition == targetPosition)
                         return true;
-                    }
                 }
             }
+
             return false;
         }
 

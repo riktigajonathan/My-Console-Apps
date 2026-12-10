@@ -50,6 +50,7 @@ namespace Retail_Tycoon
 
         public void AddObject(Object obj)
         {
+            obj.CurrentFloor = this;
             Objects.Add(obj);
         }
 
