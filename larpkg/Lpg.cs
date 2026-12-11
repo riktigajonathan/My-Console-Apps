@@ -9,6 +9,7 @@ internal static class Lpg
     static char[] progressBarShades = ['█', '▓', '▒', '░'];
     static int progressBarLength = 10;
     static ConsoleColor[] progressColor = [ConsoleColor.Blue];
+    static string[] loadingAnimation = ["-", "\\", "|", "/", "-", "\\", "|", "/"];
 
     static ConsoleColor packageColor = ConsoleColor.Cyan;
     static ConsoleColor urlColor = ConsoleColor.Blue;
@@ -67,12 +68,31 @@ internal static class Lpg
             Console.Write("Downloading ");
             Console.ForegroundColor = urlColor;
             Console.WriteLine(larpUrl+$"{packageName}/setup.exe");
-            
-            
-            
-            
-            Console.ForegroundColor = ConsoleColor.White;
 
+            Random rng = new();
+
+            // spinning thing phase
+            int index = 0;
+            var cursorPosition = Console.GetCursorPosition();
+            Console.CursorVisible = false;
+            for (int i = 0; i < rng.Next(2, 10); i++)
+            {
+                Console.SetCursorPosition(cursorPosition.Left, cursorPosition.Top);
+                Console.Write(loadingAnimation[index]);
+                index++;
+                if (index >= loadingAnimation.Length)
+                {
+                    index = 0;
+                }
+                Thread.Sleep(300);
+            }
+
+            // progress phase
+
+
+            Console.WriteLine("\n");
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.CursorVisible = true;
             return;
         }
 
