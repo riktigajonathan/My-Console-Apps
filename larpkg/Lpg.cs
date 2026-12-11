@@ -6,7 +6,13 @@ namespace larpkg;
 
 internal static class Lpg
 {
-    static string progressBarStyle = "[█]";
+    static char[] progressBarShades = ['█', '▓', '▒', '░'];
+    static int progressBarLength = 10;
+    static ConsoleColor[] progressColor = [ConsoleColor.Blue];
+
+    static ConsoleColor packageColor = ConsoleColor.Cyan;
+    static ConsoleColor urlColor = ConsoleColor.Blue;
+    static string larpUrl = "https://weneedmorelarping.org/larp-pkgs/";
 
     public static bool Parse(string? input)
     {
@@ -19,6 +25,7 @@ internal static class Lpg
             string[] args = argsStr.Split(" ", StringSplitOptions.RemoveEmptyEntries);
 
             ParseLpgArguments(args);
+
             return true;
         }
         
@@ -27,7 +34,10 @@ internal static class Lpg
 
     public static void ParseLpgArguments(string[] args)
     {
-        if (args.Length == 0)
+        if (args.Length == 0 
+            || args[0].ToLower() == "--help"
+            || args[0].ToLower() == "-h"
+            || args[0].ToLower() == "-?")
         {
             Console.WriteLine(usageString);
             return;
@@ -36,7 +46,32 @@ internal static class Lpg
         // INSTALL COMMAND
         if (args[0].ToLower() == "install")
         {
-            Console.WriteLine("i think i recognize that command from somewhere...\n");
+            if (args.Length < 2)
+            {
+                Console.WriteLine(installHelp);
+                return;
+            }
+            string packageName = StringExtensions.FirstCharToUpper(args[1]);
+            
+            string packageVersion = "150.1.92.134";
+
+            Console.Write($"Found ");
+            Console.ForegroundColor = packageColor;
+            Console.Write($"{packageName} ");
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Write($"[");
+            Console.ForegroundColor = packageColor;
+            Console.Write($"{packageName}.{packageName}");
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.WriteLine($"] Version {packageVersion}\nThis application is licensed to you by its owner.");
+            Console.Write("Downloading ");
+            Console.ForegroundColor = urlColor;
+            Console.WriteLine(larpUrl+$"{packageName}/setup.exe");
+            
+            
+            
+            
+            Console.ForegroundColor = ConsoleColor.White;
 
             return;
         }
@@ -55,4 +90,25 @@ usage: lpg  [<command>] [<options>]
 The following commands are available:
     install
 ";
+
+    public static string installHelp =
+@"Installs the selected package, either found by searching a configured source or directly from a manifest. By default, the query must case-insensitively match the id, name, or moniker of the package. Other fields can be used by passing their appropriate option. By default, install command will check package installed status and try to perform an upgrade if applicable. Override with --force to perform a direct install.
+
+usage: lpg install [[-q] <query>...] [<options>]
+";
+}
+
+// Source - https://stackoverflow.com/a/4405876
+// Posted by Carlos Muñoz, modified by community. See post 'Timeline' for change history
+// Retrieved 2026-12-11, License - CC BY-SA 4.0
+
+public static class StringExtensions
+{
+    public static string FirstCharToUpper(this string input) =>
+        input switch
+        {
+            null => throw new ArgumentNullException(nameof(input)),
+            "" => throw new ArgumentException($"{nameof(input)} cannot be empty", nameof(input)),
+            _ => string.Concat(input[0].ToString().ToUpper(), input.AsSpan(1))
+        };
 }
