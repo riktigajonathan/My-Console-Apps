@@ -7,9 +7,10 @@ namespace larpkg;
 internal static class Lpg
 {
     static char[] progressBarShades = ['█', '▓', '▒', '░'];
-    static int progressBarLength = 10;
+    static int progressBarLength = 12;
     static ConsoleColor[] progressColor = [ConsoleColor.Blue];
     static string[] loadingAnimation = ["-", "\\", "|", "/", "-", "\\", "|", "/"];
+    static int animationDelay = 300;
 
     static ConsoleColor packageColor = ConsoleColor.Cyan;
     static ConsoleColor urlColor = ConsoleColor.Blue;
@@ -84,7 +85,7 @@ internal static class Lpg
                 {
                     index = 0;
                 }
-                Thread.Sleep(300);
+                Thread.Sleep(animationDelay);
             }
 
             // progress phase
