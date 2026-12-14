@@ -45,6 +45,8 @@ internal static class Lpg
         if (args.Length == 0 
             || args[0].ToLower() == "--help"
             || args[0].ToLower() == "-h"
+            || args[0].ToLower() == "-?"
+            || args[0].ToLower() == "/?"
             || args[0].ToLower() == "-?")
         {
             Console.WriteLine(usageString);
@@ -58,7 +60,7 @@ internal static class Lpg
                 Console.WriteLine(installHelp);
                 return;
             }
-            string url = larpUrl+$"{args[1].ToLower()}/setup.exe";
+            string url = larpUrl + $"{args[1].ToLower()}/setup.exe";
             string packageName = StringExtensions.FirstCharToUpper(args[1]);
             string packageVersion = "150.1.92.134";
 
@@ -108,7 +110,7 @@ internal static class Lpg
             Stopwatch stopwatch = Stopwatch.StartNew();
             double lastTime = stopwatch.Elapsed.TotalSeconds;
 
-            float randomMultiplier = (float)rng.NextDouble()+1f;
+            float randomMultiplier = (float)rng.NextDouble() + 1f;
             float randomMultiplierTimer = 1f;
 
             while (loadedBytes < packageByteCount)
@@ -124,11 +126,11 @@ internal static class Lpg
                 }
 
                 Console.SetCursorPosition(cursorPosition.Left, cursorPosition.Top);
-                for (int i = 0; i < progressBarLength; i++) 
+                for (int i = 0; i < progressBarLength; i++)
                 {
-                    float progress = loadedBytes/packageByteCount;
+                    float progress = loadedBytes / packageByteCount;
 
-                    if (progress*progressBarLength > i)
+                    if (progress * progressBarLength > i)
                     {
                         int shadeIndex = i * progressBarShades.Length / progressBarLength;
                         Console.ForegroundColor = progressBarColor[Math.Max(0, Math.Min(progressBarColor.Length - 1, shadeIndex))];
@@ -140,7 +142,7 @@ internal static class Lpg
                         Console.Write(progressBackgroundShade);
                     }
                 }
-                Console.SetCursorPosition(cursorPosition.Left+progressBarLength, cursorPosition.Top);
+                Console.SetCursorPosition(cursorPosition.Left + progressBarLength, cursorPosition.Top);
                 Console.ForegroundColor = ConsoleColor.White;
                 string finalSize = $"{BytesConverter.BytesToHuman((long)loadedBytes)} / {BytesConverter.BytesToHuman((long)packageByteCount)}";
                 Console.Write(" " + finalSize.PadRight(22));
@@ -150,7 +152,7 @@ internal static class Lpg
             loadedBytes = packageByteCount;
 
             Console.WriteLine();
-            foreach (string line in 
+            foreach (string line in
 @"Successfully verified installer hash
 Extracting archive...
 Successfully extracted archive
@@ -177,6 +179,9 @@ Successfully installed"
                 Console.WriteLine($"No installed package found matching input criteria.");
                 return;
             }
+
+            installedPackages.RemoveAt(installedPackages.FindIndex(p => p.Item1 == args[1].ToLower()));
+
             string packageName = StringExtensions.FirstCharToUpper(args[1]);
             string packageVersion = installedPackages.Find(p => p.Item1 == args[1].ToLower()).Item2;
 
@@ -192,7 +197,7 @@ Successfully installed"
 
             Random rng = new();
 
-            foreach (string line in 
+            foreach (string line in
 @"Starting package uninstall...
 Successfully uninstalled"
 .Split('\n'))
