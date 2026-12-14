@@ -20,6 +20,8 @@ internal static class Lpg
     static ConsoleColor urlColor = ConsoleColor.Blue;
     static string larpUrl = "https://weneedmorelarping.org/larp-pkgs/";
 
+    static List<(string, string)> installedPackages = new List<(string, string)>();
+
     public static bool Parse(string? input)
     {
         if (input == null) return false;
@@ -38,7 +40,7 @@ internal static class Lpg
         return false;
     }
 
-    public static void ParseLpgArguments(string[] args)
+    private static void ParseLpgArguments(string[] args)
     {
         if (args.Length == 0 
             || args[0].ToLower() == "--help"
@@ -56,9 +58,11 @@ internal static class Lpg
                 Console.WriteLine(installHelp);
                 return;
             }
-            string url = larpUrl+$"{args[1]}/setup.exe";
+            string url = larpUrl+$"{args[1].ToLower()}/setup.exe";
             string packageName = StringExtensions.FirstCharToUpper(args[1]);
             string packageVersion = "150.1.92.134";
+
+            installedPackages.Add((args[1].ToLower(), packageVersion));
 
             Console.Write($"Found ");
             Console.ForegroundColor = packageColor;
