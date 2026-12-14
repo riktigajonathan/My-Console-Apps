@@ -172,8 +172,13 @@ Successfully installed"
                 Console.WriteLine(installHelp);
                 return;
             }
+            if (!installedPackages.Exists(p => p.Item1 == args[1].ToLower()))
+            {
+                Console.WriteLine($"No installed package found matching input criteria.");
+                return;
+            }
             string packageName = StringExtensions.FirstCharToUpper(args[1]);
-            string packageVersion = "150.1.92.134";
+            string packageVersion = installedPackages.Find(p => p.Item1 == args[1].ToLower()).Item2;
 
             Console.Write($"Found ");
             Console.ForegroundColor = packageColor;
