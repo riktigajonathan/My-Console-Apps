@@ -107,10 +107,13 @@ internal static class Lpg
                 Console.SetCursorPosition(cursorPosition.Left, cursorPosition.Top);
                 for (int i = 0; i < progressBarLength; i++) 
                 {
-                    if (loadedBytes/packageByteCount*progressBarLength > i)
+                    float progress = loadedBytes/packageByteCount;
+
+                    if (progress*progressBarLength > i)
                     {
-                        Console.ForegroundColor = progressBarColor[0];
-                        Console.Write(progressBarShades[0]);
+                        int shadeIndex = i * progressBarShades.Length / progressBarLength;
+                        Console.ForegroundColor = progressBarColor[shadeIndex];
+                        Console.Write(progressBarShades[shadeIndex]);
                     }
                     else
                     {
