@@ -8,7 +8,8 @@ namespace larpkg;
 internal static class Lpg
 {
     static char[] progressBarShades = ['█', '▓', '▒', '░'];
-    static ConsoleColor[] progressColor = [ConsoleColor.Blue];
+    static int progressBarLength = 48;
+    static ConsoleColor[] progressBarColor = [ConsoleColor.Blue];
     static string[] loadingAnimation = ["-", "\\", "|", "/", "-", "\\", "|", "/"];
     static int animationDelay = 300;
 
@@ -104,7 +105,19 @@ internal static class Lpg
                 lastTime = currentTime;
 
                 Console.SetCursorPosition(cursorPosition.Left, cursorPosition.Top);
-                Console.Write(loadedBytes/packageByteCount*100);
+                for (int i = 0; i < progressBarLength; i++) 
+                {
+                    if (loadedBytes/packageByteCount*progressBarLength > i)
+                    {
+                        Console.ForegroundColor = progressBarColor[0];
+                        Console.Write(progressBarShades[0]);
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = ConsoleColor.DarkGray;
+                        Console.Write(progressBarShades[0]);
+                    }
+                }
 
                 loadedBytes += bytesPerSecond * deltaTime;
             }
