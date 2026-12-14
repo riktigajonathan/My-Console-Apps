@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Diagnostics;
 
 namespace larpkg;
 
 internal static class Lpg
 {
     static char[] progressBarShades = ['█', '▓', '▒', '░'];
-    static int progressBarLength = 12;
     static ConsoleColor[] progressColor = [ConsoleColor.Blue];
     static string[] loadingAnimation = ["-", "\\", "|", "/", "-", "\\", "|", "/"];
     static int animationDelay = 300;
@@ -53,8 +53,8 @@ internal static class Lpg
                 Console.WriteLine(installHelp);
                 return;
             }
+            string url = larpUrl+$"{args[1]}/setup.exe";
             string packageName = StringExtensions.FirstCharToUpper(args[1]);
-            
             string packageVersion = "150.1.92.134";
 
             Console.Write($"Found ");
@@ -63,12 +63,12 @@ internal static class Lpg
             Console.ForegroundColor = ConsoleColor.White;
             Console.Write($"[");
             Console.ForegroundColor = packageColor;
-            Console.Write($"{packageName}.{packageName}");
+            Console.Write($"Larp.{packageName}");
             Console.ForegroundColor = ConsoleColor.White;
             Console.WriteLine($"] Version {packageVersion}\nThis application is licensed to you by its owner.");
             Console.Write("Downloading ");
             Console.ForegroundColor = urlColor;
-            Console.WriteLine(larpUrl+$"{packageName}/setup.exe");
+            Console.WriteLine(url);
 
             Random rng = new();
 
@@ -89,7 +89,25 @@ internal static class Lpg
             }
 
             // progress phase
+            float packageByteCount = rng.Next(500000, 10000000);
+            float loadedBytes = 0f;
+            float downloadSpeedMbps = 5.0f;
+            float bytesPerSecond = (downloadSpeedMbps * 1_000_000f) / 8f;
 
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            double lastTime = stopwatch.Elapsed.TotalSeconds;
+
+            while (loadedBytes < packageByteCount)
+            {
+                double currentTime = stopwatch.Elapsed.TotalSeconds;
+                float deltaTime = (float)(currentTime - lastTime);
+                lastTime = currentTime;
+
+                Console.SetCursorPosition(cursorPosition.Left, cursorPosition.Top);
+                Console.Write(loadedBytes/packageByteCount*100);
+
+                loadedBytes += bytesPerSecond * deltaTime;
+            }
 
             Console.WriteLine("\n");
             Console.ForegroundColor = ConsoleColor.White;
