@@ -55,7 +55,7 @@ public class BrainfugdInterpreter
             switch (code[i]) 
             {
                 case '[':
-                    unclosed.Push(code[i]);
+                    unclosed.Push(i);
                     break;
                 case ']':
                     int openIndex = unclosed.Pop();
