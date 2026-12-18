@@ -1,20 +1,26 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Text;
+using System.Diagnostics;
 
 namespace larpkg;
 
 internal static class Lpg
 {
+    static int progressBarLength = 48;
     static char[] progressBarShades = ['█', '▓', '▒', '░'];
-    static int progressBarLength = 12;
-    static ConsoleColor[] progressColor = [ConsoleColor.Blue];
+    static ConsoleColor[] progressBarColor = [ConsoleColor.Blue];
+    static char progressBackgroundShade = '░';
+    static ConsoleColor progressBackgroundColor = ConsoleColor.DarkBlue;
+
     static string[] loadingAnimation = ["-", "\\", "|", "/", "-", "\\", "|", "/"];
     static int animationDelay = 300;
 
     static ConsoleColor packageColor = ConsoleColor.Cyan;
     static ConsoleColor urlColor = ConsoleColor.Blue;
     static string larpUrl = "https://weneedmorelarping.org/larp-pkgs/";
+
+    static List<(string, string)> installedPackages = new List<(string, string)>();
 
     public static bool Parse(string? input)
     {
@@ -34,18 +40,19 @@ internal static class Lpg
         return false;
     }
 
-    public static void ParseLpgArguments(string[] args)
+    private static void ParseLpgArguments(string[] args)
     {
         if (args.Length == 0 
             || args[0].ToLower() == "--help"
             || args[0].ToLower() == "-h"
+            || args[0].ToLower() == "-?"
+            || args[0].ToLower() == "/?"
             || args[0].ToLower() == "-?")
         {
             Console.WriteLine(usageString);
             return;
         }
 
-        // INSTALL COMMAND
         if (args[0].ToLower() == "install")
         {
             if (args.Length < 2)
@@ -53,9 +60,11 @@ internal static class Lpg
                 Console.WriteLine(installHelp);
                 return;
             }
+            string url = larpUrl + $"{args[1].ToLower()}/setup.exe";
             string packageName = StringExtensions.FirstCharToUpper(args[1]);
-            
             string packageVersion = "150.1.92.134";
+
+            installedPackages.Add((args[1].ToLower(), packageVersion));
 
             Console.Write($"Found ");
             Console.ForegroundColor = packageColor;
@@ -63,12 +72,12 @@ internal static class Lpg
             Console.ForegroundColor = ConsoleColor.White;
             Console.Write($"[");
             Console.ForegroundColor = packageColor;
-            Console.Write($"{packageName}.{packageName}");
+            Console.Write($"Larp.{packageName}");
             Console.ForegroundColor = ConsoleColor.White;
             Console.WriteLine($"] Version {packageVersion}\nThis application is licensed to you by its owner.");
             Console.Write("Downloading ");
             Console.ForegroundColor = urlColor;
-            Console.WriteLine(larpUrl+$"{packageName}/setup.exe");
+            Console.WriteLine(url);
 
             Random rng = new();
 
@@ -89,11 +98,114 @@ internal static class Lpg
             }
 
             // progress phase
+            Console.SetCursorPosition(cursorPosition.Left, cursorPosition.Top);
+            Console.Write("  ");
+            cursorPosition.Left += 2;
 
+            float packageByteCount = rng.Next(500000, 10000000);
+            float loadedBytes = 0f;
+            float downloadSpeedMbps = 5.0f;
+            float bytesPerSecond = (downloadSpeedMbps * 1_000_000f) / 8f;
 
-            Console.WriteLine("\n");
-            Console.ForegroundColor = ConsoleColor.White;
+            Stopwatch stopwatch = Stopwatch.StartNew();
+            double lastTime = stopwatch.Elapsed.TotalSeconds;
+
+            float randomMultiplier = (float)rng.NextDouble() + 1f;
+            float randomMultiplierTimer = 1f;
+
+            while (loadedBytes < packageByteCount)
+            {
+                double currentTime = stopwatch.Elapsed.TotalSeconds;
+                float deltaTime = (float)(currentTime - lastTime);
+                lastTime = currentTime;
+                randomMultiplierTimer -= deltaTime;
+                if (randomMultiplierTimer <= 0f)
+                {
+                    randomMultiplier = (float)rng.NextDouble() + 1f;
+                    randomMultiplierTimer = 1f;
+                }
+
+                Console.SetCursorPosition(cursorPosition.Left, cursorPosition.Top);
+                for (int i = 0; i < progressBarLength; i++)
+                {
+                    float progress = loadedBytes / packageByteCount;
+
+                    if (progress * progressBarLength > i)
+                    {
+                        int shadeIndex = i * progressBarShades.Length / progressBarLength;
+                        Console.ForegroundColor = progressBarColor[Math.Max(0, Math.Min(progressBarColor.Length - 1, shadeIndex))];
+                        Console.Write(progressBarShades[Math.Max(0, Math.Min(progressBarShades.Length - 1, shadeIndex))]);
+                    }
+                    else
+                    {
+                        Console.ForegroundColor = progressBackgroundColor;
+                        Console.Write(progressBackgroundShade);
+                    }
+                }
+                Console.SetCursorPosition(cursorPosition.Left + progressBarLength, cursorPosition.Top);
+                Console.ForegroundColor = ConsoleColor.White;
+                string finalSize = $"{BytesConverter.BytesToHuman((long)loadedBytes)} / {BytesConverter.BytesToHuman((long)packageByteCount)}";
+                Console.Write(" " + finalSize.PadRight(22));
+
+                loadedBytes += bytesPerSecond * deltaTime * randomMultiplier;
+            }
+            loadedBytes = packageByteCount;
+
+            Console.WriteLine();
+            foreach (string line in
+@"Successfully verified installer hash
+Extracting archive...
+Successfully extracted archive
+Starting package install...
+Successfully installed"
+.Split('\n'))
+            {
+                Console.WriteLine(line);
+                Thread.Sleep(rng.Next(50, 500));
+            }
+
             Console.CursorVisible = true;
+            return;
+        }
+        else if (args[0].ToLower() == "remove")
+        {
+            if (args.Length < 2)
+            {
+                Console.WriteLine(installHelp);
+                return;
+            }
+            if (!installedPackages.Exists(p => p.Item1 == args[1].ToLower()))
+            {
+                Console.WriteLine($"No installed package found matching input criteria.");
+                return;
+            }
+
+            installedPackages.RemoveAt(installedPackages.FindIndex(p => p.Item1 == args[1].ToLower()));
+
+            string packageName = StringExtensions.FirstCharToUpper(args[1]);
+            string packageVersion = installedPackages.Find(p => p.Item1 == args[1].ToLower()).Item2;
+
+            Console.Write($"Found ");
+            Console.ForegroundColor = packageColor;
+            Console.Write($"{packageName} ");
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.Write($"[");
+            Console.ForegroundColor = packageColor;
+            Console.Write($"Larp.{packageName}");
+            Console.ForegroundColor = ConsoleColor.White;
+            Console.WriteLine($"] Version {packageVersion}");
+
+            Random rng = new();
+
+            foreach (string line in
+@"Starting package uninstall...
+Successfully uninstalled"
+.Split('\n'))
+            {
+                Console.WriteLine(line);
+                Thread.Sleep(rng.Next(50, 500));
+            }
+
             return;
         }
 
