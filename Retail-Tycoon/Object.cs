@@ -74,7 +74,7 @@ namespace Retail_Tycoon
             Vector2 oldPosition = Position;
             Position += movement;
 
-            if (TouchingObject(CurrentFloor.Objects)) 
+            if (IsTouchingObject(CurrentFloor.Objects) || IsOutsideFloorBounds()) 
             {
                 Position = oldPosition;
                 return false;
@@ -82,18 +82,28 @@ namespace Retail_Tycoon
 
             return true;
         }
-
-        public bool TouchingObject(List<Object> objects)
-        {
-            foreach (Object obj in objects)
+        
+        private bool IsOutsideFloorBounds() {
+            foreach (var tile in Tiles) 
             {
-                if (obj.id != id && TouchingObject(obj))
+                Vector2 pos = tile.Position + Position;
+                if (pos.X < 0 || pos.Y < 0 || pos.X >= CurrentFloor.Size.X-CurrentFloor.WallThickness || pos.Y >= CurrentFloor.Size.Y-CurrentFloor.WallThickness)
                     return true;
             }
             return false;
         }
 
-        public bool TouchingObject(Object obj)
+        public bool IsTouchingObject(List<Object> objects)
+        {
+            foreach (Object obj in objects)
+            {
+                if (obj.id != id && IsTouchingObject(obj))
+                    return true;
+            }
+            return false;
+        }
+
+        public bool IsTouchingObject(Object obj)
         {
             if (obj.id == id)
                 return false;

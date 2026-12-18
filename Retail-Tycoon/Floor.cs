@@ -9,6 +9,7 @@ namespace Retail_Tycoon
     {
         public List<Object> Objects = new();
         public List<Tile> Tiles = new();
+        public Vector2 Size = Vector2.Zero;
 
         public TileVisual VerticalWall = new('|');
         public TileVisual HorizontalWall = new('-');
@@ -17,6 +18,9 @@ namespace Retail_Tycoon
 
         public Floor(Vector2 size)
         {
+            Size = size;
+            
+            // make the floor init pad for wall thickness
             size.X += WallThickness;
             size.Y += WallThickness;
 
