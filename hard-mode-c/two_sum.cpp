@@ -48,7 +48,7 @@ void print_array(vector<int>* array, string seperator = ",") {
     }
     output += "]";
 
-    cout << output << endl;
+    cout << output;
 }
 
 int main() {  
@@ -56,6 +56,7 @@ int main() {
     cout << "reading input array, type \"done\" to exit loop\n" << endl;
     
     vector<int> nums;
+    int target;
     
     string input;
     int parsed = 0;
@@ -72,8 +73,26 @@ int main() {
         }
     }
 
-    vector<int> result = two_sum(nums, 9);
-    print_array(&result);
+    cout << "\nenter target sum:" << endl;
+    while (getline(cin, input)) {
+        sucessful_parse = try_parse(&input, &parsed);
+        
+        if (sucessful_parse) {
+            target = parsed;
+            break;
+        }
+    }   
+    
+    vector<int> result = two_sum(nums, target);
+
+    cout << endl;
+    if (result != vector<int>{0,0}) {
+        print_array(&result);
+    }
+    else {
+        printf("no results found for target sum %i", target);
+    }
+    cout << endl;
 
     return 0;
 }
