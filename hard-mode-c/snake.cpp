@@ -152,6 +152,7 @@ class Canvas {
 class Snake {
     public:
         vector<tile> tiles;
+        Canvas* linked_canvas = nullptr;
 
         vec2 position = {0, 0};
         vec2 direction = {1, 0};
@@ -160,7 +161,7 @@ class Snake {
             tiles.clear();
             tiles.reserve(start_length);
             for (int i = 0; i < start_length; i++) {
-                tiles.push_back(tile{{i, 0}, 'O'});
+                add_tile(tile{{i, 0}, 'O'});
             }
         }
 
@@ -174,6 +175,7 @@ class Snake {
             for (tile& t : tiles) {
                 canvas->add_tile(&t);
             }
+            linked_canvas = canvas;
         }
 
         void unlink_from_canvas(Canvas* canvas) {
@@ -181,17 +183,20 @@ class Snake {
             for (tile& t : tiles) {
                 canvas->remove_tile(&t);
             }
+            linked_canvas = nullptr;
         }
 
-        void add_tile(vec2 pos, char visual, Canvas* canvas) {
+        // i literally have to check if it reallocates, because that
+        // removes the pointers from canvas.tiles ...
+        void add_tile(tile t) {
             bool will_realloc = (tiles.size() + 1 > tiles.capacity());
-            tiles.push_back(tile{pos, visual});
+            tiles.push_back(t);
 
             if (will_realloc) {
-                unlink_from_canvas(canvas);
-                link_to_canvas(canvas);
-            } else if (canvas != nullptr) {
-                canvas->add_tile(&tiles.back());
+                unlink_from_canvas(linked_canvas);
+                link_to_canvas(linked_canvas);
+            } else if (linked_canvas != nullptr) {
+                linked_canvas->add_tile(&tiles.back());
             }
         }
 };
