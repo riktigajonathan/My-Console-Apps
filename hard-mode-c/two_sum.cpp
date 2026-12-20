@@ -35,16 +35,16 @@ vector<int> two_sum(vector<int> nums, int target) {
     return {0, 0};
 }
 
-void print_array(vector<int>* array) {
+void print_array(vector<int>* array, string seperator = ",") {
     const size_t size = array->size();
     
     string output = "[";
     for (size_t i = 0; i < size; i++) {
-        output += to_string((*array)[i]) + ", ";
+        output += to_string((*array)[i]) + seperator;
     }
 
     if (size != 0) {
-        output = output.substr(0, output.length()-2);
+        output = output.substr(0, output.length()-seperator.length());
     }
     output += "]";
 
