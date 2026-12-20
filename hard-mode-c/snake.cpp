@@ -5,6 +5,7 @@
 #include <termios.h>
 #include <unistd.h>
 #include <string>
+#include <vector>
 
 class TerminalInput {
 public:
@@ -56,9 +57,16 @@ private:
     std::array<bool, 256> pressed_this_tick_{};
 };
 
+void set_cursor(int x, int y) {
+    std::cout << "\033[" << (y + 1) << ";" << (x + 1) << "H";
+}
+
 // --- everything above this line is external libraries ---
 
 using namespace std;
+
+const int width = 10;
+const int height = 10;
 
 struct vec2 {
     int x = 0;
@@ -94,15 +102,46 @@ class Snake {
         }
 };
 
-const int width = 10;
-const int height = 10;
+class Canvas {
+    public:
+        vector<tile> tiles;
+        vec2 size = {0, 0};
+
+        void init(int _width, int _height, char visual = '.') {
+            tiles.clear();
+            tiles.reserve(_width * _height);
+            size = {_width, _height};
+
+            for (int y = 0; y < _height; y++) {
+                for (int x = 0; x < _width; x++) {
+                    tiles.push_back(tile{{x, y}, visual});
+                }
+            }
+        }
+
+        void draw() {
+            set_cursor(0, 0);
+
+            for (int i = 0; i < static_cast<int>(tiles.size()); i++) {
+                cout << tiles[i].visual;
+                if ((i + 1) % size.x == 0) {
+                    cout << '\n';
+                }
+            }
+            cout << flush;
+        }
+};
 
 // in microseconds
 useconds_t move_delay = 160000;
 
 int main() {
     TerminalInput input;
+
     Snake snake;
+    Canvas canvas;
+
+    canvas.init(width, height);
 
     while (true) {
         input.poll();
@@ -119,6 +158,8 @@ int main() {
             break;
         }
         
+        canvas.draw();
+
         usleep(move_delay);
     }
 
