@@ -151,14 +151,25 @@ class Canvas {
 
 class Snake {
     public:
-        vector<tile> tiles;
+        vector<tile*> tiles;
         Canvas* linked_canvas = nullptr;
 
-        vec2 position = {0, 0};
         vec2 direction = {1, 0};
 
-        void init(int start_length = 3) {
+        ~Snake() {
+            clear_tiles();
+        }
+
+        void clear_tiles() {
+            for (tile* t : tiles) {
+                delete t;
+            }
             tiles.clear();
+        }
+
+        void init(int start_length = 3) {
+            unlink_from_canvas(linked_canvas);
+            clear_tiles();
             tiles.reserve(start_length);
             for (int i = 0; i < start_length; i++) {
                 add_tile(tile{{i, 0}, 'O'});
@@ -172,31 +183,41 @@ class Snake {
         }
 
         void link_to_canvas(Canvas* canvas) {
-            for (tile& t : tiles) {
-                canvas->add_tile(&t);
-            }
             linked_canvas = canvas;
+            if (linked_canvas == nullptr) return;
+            for (tile* t : tiles) {
+                linked_canvas->add_tile(t);
+            }
         }
 
         void unlink_from_canvas(Canvas* canvas) {
             if (canvas == nullptr) return;
-            for (tile& t : tiles) {
-                canvas->remove_tile(&t);
+            for (tile* t : tiles) {
+                canvas->remove_tile(t);
             }
-            linked_canvas = nullptr;
+            if (canvas == linked_canvas) {
+                linked_canvas = nullptr;
+            }
         }
 
-        // i literally have to check if it reallocates, because that
-        // removes the pointers from canvas.tiles ...
         void add_tile(tile t) {
-            bool will_realloc = (tiles.size() + 1 > tiles.capacity());
-            tiles.push_back(t);
+            tile* ptr = new tile(t);
+            tiles.push_back(ptr);
+            if (linked_canvas != nullptr) {
+                linked_canvas->add_tile(ptr);
+            }
+        }
 
-            if (will_realloc) {
-                unlink_from_canvas(linked_canvas);
-                link_to_canvas(linked_canvas);
-            } else if (linked_canvas != nullptr) {
-                linked_canvas->add_tile(&tiles.back());
+        void remove_tile(tile* t) {
+            if (linked_canvas != nullptr) {
+                linked_canvas->remove_tile(t);
+            }
+            for (size_t i = 0; i < tiles.size(); ++i) {
+                if (tiles[i] == t) {
+                    delete tiles[i];
+                    tiles.erase(tiles.begin() + static_cast<long>(i));
+                    return;
+                }
             }
         }
 };
