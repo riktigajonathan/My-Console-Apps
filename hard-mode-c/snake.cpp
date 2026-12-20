@@ -65,6 +65,10 @@ void set_cursor_visible(bool visible) {
     std::cout << (visible ? "\033[?25h" : "\033[?25l") << std::flush;
 }
 
+void clear_console() {
+    std::cout << "\033[2J" << std::flush;
+}
+
 // --- everything above this line is external libraries ---
 
 using namespace std;
@@ -136,8 +140,6 @@ class Canvas {
                 set_cursor(t->position.x*2, t->position.y);
                 cout << t->visual;
             }
-            set_cursor(0, size.y);
-            cout << "press 'q' to quit" << flush;
         }
 
         void add_tile(tile* t) {
@@ -158,9 +160,16 @@ class Snake {
     public:
         vector<tile*> tiles;
         Canvas* linked_canvas = nullptr;
-        bool alive = true;
 
+        bool alive = true;
         vec2 direction = {1, 0};
+        // in microseconds
+        useconds_t move_delay = 160000;
+        int score = 0;
+
+        // sorry for putting this here
+        vector<tile*> apples;
+        int apple_count = 3;
 
         ~Snake() {
             clear_tiles();
@@ -194,12 +203,18 @@ class Snake {
             for (tile* t : tiles) {
                 linked_canvas->add_tile(t);
             }
+            for (tile* a : apples) {
+                linked_canvas->add_tile(a);
+            }
         }
 
         void unlink_from_canvas(Canvas* canvas) {
             if (canvas == nullptr) return;
             for (tile* t : tiles) {
                 canvas->remove_tile(t);
+            }
+            for (tile* a : apples) {
+                canvas->remove_tile(a);
             }
             if (canvas == linked_canvas) {
                 linked_canvas = nullptr;
@@ -225,18 +240,58 @@ class Snake {
                 }
                 add_tile(new_tile);
 
-                tile* old_tail = tiles.front();
-                if (linked_canvas != nullptr) {
-                    linked_canvas->remove_tile(old_tail);
+                tile* colliding_apple = apple_at_pos(new_tile.position);
+                if (colliding_apple == nullptr) {
+                    tile* old_tail = tiles.front();
+                    if (linked_canvas != nullptr) {
+                        linked_canvas->remove_tile(old_tail);
+                    }
+                    delete old_tail;
+                    tiles.erase(tiles.begin());
+                } else {
+                    if (linked_canvas != nullptr) {
+                        linked_canvas->remove_tile(colliding_apple);
+                    }
+                    for (tile* a : apples) {
+                        if (a == colliding_apple) {
+                            // erase matching pointer below
+                        }
+                    }
+                    for (size_t i = 0; i < apples.size(); ++i) {
+                        if (apples[i] == colliding_apple) {
+                            apples.erase(apples.begin() + static_cast<long>(i));
+                            break;
+                        }
+                    }
+                    delete colliding_apple;
+                    add_apple();
+                    score++;
                 }
-                delete old_tail;
-                tiles.erase(tiles.begin());
 
                 if (body_at_pos(new_tile.position)) {
                     alive = false;
                     return;
                 }
             }
+        }
+
+        void update_apples() {
+            while (apples.size() < apple_count) {
+                add_apple();
+            }
+        }
+
+        void add_apple() {
+            if (linked_canvas == nullptr) return;
+            tile* ptr = get_new_apple();
+            apples.push_back(ptr);
+            if (linked_canvas != nullptr) {
+                linked_canvas->add_tile(ptr);
+            }
+        }
+
+        tile* get_new_apple() {
+            return new tile({{rand() % linked_canvas->size.x, rand() % linked_canvas->size.y}, '*'});
         }
 
     private:
@@ -252,10 +307,14 @@ class Snake {
             }
             return false;
         }
-};
 
-// in microseconds
-useconds_t move_delay = 100000;
+        tile* apple_at_pos(vec2 pos) {
+            for (int i = 0; i < apples.size(); i++) {
+                if (apples[i]->position.is_equal(pos)) return apples[i];
+            }
+            return nullptr;
+        }
+};
 
 int main() {
     TerminalInput input;
@@ -265,13 +324,16 @@ int main() {
 
     canvas.init(width, height);
     set_cursor_visible(false);
+    clear_console();
 
-    snake.init(5);
+    snake.init();
     snake.link_to_canvas(&canvas);
 
     while (snake.alive) {
         input.poll();
         
+        snake.update_apples();
+
         if (input.was_key_pressed('w')) {
             snake.change_dir({0,-1});
         } else if (input.was_key_pressed('a')) {
@@ -280,14 +342,14 @@ int main() {
             snake.change_dir({0,1});
         } else if (input.was_key_pressed('d')) {
             snake.change_dir({1,0});
-        } else if (input.was_key_pressed('q')) {
-            break;
         }
         snake.move();
 
         canvas.draw();
+        set_cursor(0, canvas.size.y);
+        cout << "score: " << snake.score << flush;
 
-        usleep(move_delay);
+        usleep(snake.move_delay);
     }
 
     set_cursor_visible(true);
