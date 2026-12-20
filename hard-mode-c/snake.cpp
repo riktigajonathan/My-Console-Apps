@@ -113,9 +113,10 @@ class Canvas {
 
         void draw() {
             for (int i = 0; i < static_cast<int>(tiles.size()); i++) {
-                set_cursor(0, 0);
+                set_cursor(tiles[i].position.x, tiles[i].position.y);
                 cout << tiles[i].visual;
             }
+            cout << flush;
         }
 };
 
