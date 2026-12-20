@@ -96,7 +96,19 @@ struct tile {
 
 class Canvas {
     public:
-        vector<tile> tiles;
+        vector<tile*> tiles;
+
+        ~Canvas() {
+            clear_tiles();
+        }
+
+        void clear_tiles() {
+            for (int i = 0; i < tiles.size(); i++) {
+                delete tiles[i];
+            }
+            tiles.clear();
+        }
+
         vec2 size = {0, 0};
 
         void init(int _width, int _height, char visual = '.') {
@@ -106,24 +118,37 @@ class Canvas {
 
             for (int y = 0; y < _height; y++) {
                 for (int x = 0; x < _width; x++) {
-                    tiles.push_back(tile{{x, y}, visual});
+                    tiles.push_back(new tile{{x, y}, visual});
                 }
             }
         }
 
         void draw() {
             for (int i = 0; i < static_cast<int>(tiles.size()); i++) {
-                set_cursor(tiles[i].position.x, tiles[i].position.y);
-                cout << tiles[i].visual;
+                set_cursor(tiles[i]->position.x, tiles[i]->position.y);
+                cout << tiles[i]->visual;
             }
-            cout << flush;
+            set_cursor(0, size.y);
+            cout << "press 'q' to quit" << flush;
+        }
+
+        void add_tile(tile* t) {
+            tiles.push_back(t);
         }
 };
 
 class Snake {
     public:
+        vector<tile> tiles;
+
         vec2 position = {0, 0};
         vec2 direction = {1, 0};
+
+        void init(int start_length = 3) {
+            for (int i = 0; i < start_length; i++) {
+                tiles.push_back(tile{{i,0}, 'O'});
+            }
+        }
 
         void change_dir(vec2 new_dir) {
             if (!new_dir.is_equal(direction.invert())) {
@@ -131,8 +156,10 @@ class Snake {
             }
         }
 
-        void draw(Canvas* canvas) {
-            //
+        void link_to_canvas(Canvas* canvas) {
+            for (int i = 0; i < tiles.size(); i++) {
+                canvas->add_tile(&tiles[i]);
+            }
         }
 };
 
@@ -147,6 +174,9 @@ int main() {
 
     canvas.init(width, height);
     set_cursor_visible(false);
+
+    snake.link_to_canvas(&canvas);
+    snake.init();
 
     while (true) {
         input.poll();
@@ -163,7 +193,6 @@ int main() {
             break;
         }
         
-        snake.draw(&canvas);
         canvas.draw();
 
         usleep(move_delay);
