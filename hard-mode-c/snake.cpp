@@ -6,6 +6,8 @@
 #include <unistd.h>
 #include <string>
 #include <vector>
+#include <cstdlib>
+#include <ctime>
 
 class TerminalInput {
 public:
@@ -316,42 +318,64 @@ class Snake {
         }
 };
 
+void countdown(int from = 3) {
+    for (int i = 3; i > 0; i--) {
+        cout << "starting in " << i << "...\n";
+        sleep(1);
+    }
+}
+
 int main() {
-    TerminalInput input;
+    start:;
+    srand(static_cast<unsigned>(time(nullptr)));
+    {
+        TerminalInput input;
 
-    Snake snake;
-    Canvas canvas;
+        Snake snake;
+        Canvas canvas;
 
-    canvas.init(width, height);
-    set_cursor_visible(false);
-    clear_console();
+        canvas.init(width, height);
+        set_cursor_visible(false);
+        clear_console();
 
-    snake.init();
-    snake.link_to_canvas(&canvas);
-
-    while (snake.alive) {
-        input.poll();
-        
-        snake.update_apples();
-
-        if (input.was_key_pressed('w')) {
-            snake.change_dir({0,-1});
-        } else if (input.was_key_pressed('a')) {
-            snake.change_dir({-1,0});
-        } else if (input.was_key_pressed('s')) {
-            snake.change_dir({0,1});
-        } else if (input.was_key_pressed('d')) {
-            snake.change_dir({1,0});
-        }
-        snake.move();
+        snake.init();
+        snake.link_to_canvas(&canvas);
 
         canvas.draw();
         set_cursor(0, canvas.size.y);
-        cout << "score: " << snake.score << flush;
+        countdown(3);
+        clear_console();
 
-        usleep(snake.move_delay);
+        while (snake.alive) {
+            input.poll();
+            
+            snake.update_apples();
+
+            if (input.was_key_pressed('w')) {
+                snake.change_dir({0,-1});
+            } else if (input.was_key_pressed('a')) {
+                snake.change_dir({-1,0});
+            } else if (input.was_key_pressed('s')) {
+                snake.change_dir({0,1});
+            } else if (input.was_key_pressed('d')) {
+                snake.change_dir({1,0});
+            }
+            snake.move();
+
+            canvas.draw();
+            set_cursor(0, canvas.size.y);
+            cout << "score: " << snake.score << flush;
+
+            usleep(snake.move_delay);
+        }
+        set_cursor_visible(true);
+
+        cout << "\n\nyou died! 'r' to restart" << endl;
     }
 
-    set_cursor_visible(true);
+    string choice;
+    getline(cin, choice);
+    if (choice.length() > 0 && (choice[0] == 'R' || choice[0] == 'r')) goto start;
+
     return 0;
 }
