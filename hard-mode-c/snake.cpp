@@ -138,6 +138,15 @@ class Canvas {
         void add_tile(tile* t) {
             tiles.push_back(t);
         }
+
+        void remove_tile(tile* t) {
+            for (size_t i = 0; i < tiles.size(); ++i) {
+                if (tiles[i] == t) {
+                    tiles.erase(tiles.begin() + static_cast<long>(i));
+                    return;
+                }
+            }
+        }
 };
 
 class Snake {
@@ -164,6 +173,25 @@ class Snake {
         void link_to_canvas(Canvas* canvas) {
             for (tile& t : tiles) {
                 canvas->add_tile(&t);
+            }
+        }
+
+        void unlink_from_canvas(Canvas* canvas) {
+            if (canvas == nullptr) return;
+            for (tile& t : tiles) {
+                canvas->remove_tile(&t);
+            }
+        }
+
+        void add_tile(vec2 pos, char visual, Canvas* canvas) {
+            bool will_realloc = (tiles.size() + 1 > tiles.capacity());
+            tiles.push_back(tile{pos, visual});
+
+            if (will_realloc) {
+                unlink_from_canvas(canvas);
+                link_to_canvas(canvas);
+            } else if (canvas != nullptr) {
+                canvas->add_tile(&tiles.back());
             }
         }
 };
