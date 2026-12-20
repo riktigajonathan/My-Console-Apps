@@ -23,6 +23,20 @@ bool try_parse(string* input, int* out) {
     }
 }
 
+tuple<int, int> two_sum(vector<int> nums, int target) {
+    const int size = nums.size();
+
+    for (int i = 0; i < size; i++) {
+        for (int j = 0; j < size; j++) {
+            if (i == j) continue;
+
+            if (i + j == target) {
+                
+            }
+        }
+    }
+}
+
 int main() {  
     cout << "this is my solution for leetcode problem \"1. Two Sum\"\n(read more: https://leetcode.com/problems/two-sum/description/)\n" << endl;
     cout << "reading input array, type \"done\" to exit loop\n" << endl;
@@ -44,7 +58,7 @@ int main() {
         }
     }
 
-    cout << parsed << endl;
+    two_sum(nums, 9);
 
     return 0;
 }
