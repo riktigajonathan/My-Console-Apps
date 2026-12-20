@@ -20,10 +20,10 @@ bool try_parse(string* input, int* out) {
 }
 
 vector<int> two_sum(vector<int> nums, int target) {
-    const int size = nums.size();
+    const size_t size = nums.size();
 
-    for (int i = 0; i < size; i++) {
-        for (int j = 0; j < size; j++) {
+    for (size_t i = 0; i < size; i++) {
+        for (size_t j = 0; j < size; j++) {
             if (i == j) continue;
 
             if (nums[i] + nums[j] == target) {
@@ -36,11 +36,19 @@ vector<int> two_sum(vector<int> nums, int target) {
 }
 
 void print_array(vector<int>* array) {
-    string output;
+    const size_t size = array->size();
     
-    for (int i = 0; i < *array.size(); i++) {
-        output += array[i];
+    string output = "[";
+    for (size_t i = 0; i < size; i++) {
+        output += to_string((*array)[i]) + ", ";
     }
+
+    if (size != 0) {
+        output = output.substr(0, output.length()-2);
+    }
+    output += "]";
+
+    cout << output << endl;
 }
 
 int main() {  
@@ -65,7 +73,7 @@ int main() {
     }
 
     vector<int> result = two_sum(nums, 9);
-    print_array(*result);
+    print_array(&result);
 
     return 0;
 }
