@@ -97,36 +97,39 @@ struct tile {
 class Canvas {
     public:
         vector<tile*> tiles;
+        vector<tile*> owned_tiles;
 
         ~Canvas() {
             clear_tiles();
         }
 
         void clear_tiles() {
-            for (int i = 0; i < tiles.size(); i++) {
-                delete tiles[i];
+            for (tile* t : owned_tiles) {
+                delete t;
             }
+            owned_tiles.clear();
             tiles.clear();
         }
 
         vec2 size = {0, 0};
 
         void init(int _width, int _height, char visual = '.') {
-            tiles.clear();
-            tiles.reserve(_width * _height);
+            clear_tiles();
             size = {_width, _height};
 
             for (int y = 0; y < _height; y++) {
                 for (int x = 0; x < _width; x++) {
-                    tiles.push_back(new tile{{x, y}, visual});
+                    tile* t = new tile{{x, y}, visual};
+                    owned_tiles.push_back(t);
+                    tiles.push_back(t);
                 }
             }
         }
 
         void draw() {
-            for (int i = 0; i < static_cast<int>(tiles.size()); i++) {
-                set_cursor(tiles[i]->position.x, tiles[i]->position.y);
-                cout << tiles[i]->visual;
+            for (tile* t : tiles) {
+                set_cursor(t->position.x, t->position.y);
+                cout << t->visual;
             }
             set_cursor(0, size.y);
             cout << "press 'q' to quit" << flush;
@@ -145,8 +148,10 @@ class Snake {
         vec2 direction = {1, 0};
 
         void init(int start_length = 3) {
+            tiles.clear();
+            tiles.reserve(start_length);
             for (int i = 0; i < start_length; i++) {
-                tiles.push_back(tile{{i,0}, 'O'});
+                tiles.push_back(tile{{i, 0}, 'O'});
             }
         }
 
@@ -157,8 +162,8 @@ class Snake {
         }
 
         void link_to_canvas(Canvas* canvas) {
-            for (int i = 0; i < tiles.size(); i++) {
-                canvas->add_tile(&tiles[i]);
+            for (tile& t : tiles) {
+                canvas->add_tile(&t);
             }
         }
 };
@@ -175,8 +180,8 @@ int main() {
     canvas.init(width, height);
     set_cursor_visible(false);
 
-    snake.link_to_canvas(&canvas);
     snake.init();
+    snake.link_to_canvas(&canvas);
 
     while (true) {
         input.poll();
