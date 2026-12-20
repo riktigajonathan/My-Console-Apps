@@ -158,6 +158,7 @@ class Snake {
     public:
         vector<tile*> tiles;
         Canvas* linked_canvas = nullptr;
+        bool alive = true;
 
         vec2 direction = {1, 0};
 
@@ -217,6 +218,11 @@ class Snake {
             if (!tiles.empty()) {
                 tile new_tile = *tiles[tiles.size() - 1];
                 new_tile.position = new_tile.position.add(direction);
+
+                if (!is_within_canvas(&new_tile.position)) {
+                    alive = false;
+                    return;
+                }
                 add_tile(new_tile);
 
                 tile* old_tail = tiles.front();
@@ -225,7 +231,26 @@ class Snake {
                 }
                 delete old_tail;
                 tiles.erase(tiles.begin());
+
+                if (body_at_pos(new_tile.position)) {
+                    alive = false;
+                    return;
+                }
             }
+        }
+
+    private:
+        bool is_within_canvas(vec2 *pos) {
+            const vec2 size = linked_canvas->size;
+            return (pos->x >= 0 && pos->y >= 0 && pos->x < size.x && pos->y < size.y);
+        }
+
+        bool body_at_pos(vec2 pos) {
+            // ignore last position (head)
+            for (int i = 0; i < tiles.size()-1; i++) {
+                if (tiles[i]->position.is_equal(pos)) return true;
+            }
+            return false;
         }
 };
 
@@ -241,10 +266,10 @@ int main() {
     canvas.init(width, height);
     set_cursor_visible(false);
 
-    snake.init();
+    snake.init(5);
     snake.link_to_canvas(&canvas);
 
-    while (true) {
+    while (snake.alive) {
         input.poll();
         
         if (input.was_key_pressed('w')) {
