@@ -6,7 +6,7 @@
 
 using namespace std;
 
-bool try_parse(string* input, int* out) {
+bool try_parse(string* input, long* out) {
     try {
         *out = stoi(*input);
         return true;
@@ -19,11 +19,11 @@ bool try_parse(string* input, int* out) {
     }
 }
 
-vector<int> two_sum(vector<int> nums, int target) {
+vector<long> two_sum(vector<long> nums, long target) {
     const size_t size = nums.size();
 
     for (size_t i = 0; i < size; i++) {
-        for (size_t j = 0; j < size; j++) {
+        for (size_t j = i+1; j < size; j++) {
             if (i == j) continue;
 
             if (nums[i] + nums[j] == target) {
@@ -35,7 +35,7 @@ vector<int> two_sum(vector<int> nums, int target) {
     return {0, 0};
 }
 
-void print_array(vector<int>* array, string seperator = ",") {
+void print_array(vector<long>* array, string seperator = ",") {
     const size_t size = array->size();
     
     string output = "[";
@@ -55,11 +55,11 @@ int main() {
     cout << "this is my solution for leetcode problem \"1. Two Sum\"\n(read more: https://leetcode.com/problems/two-sum/description/)\n" << endl;
     cout << "reading input array, type \"done\" to exit loop\n" << endl;
     
-    vector<int> nums;
-    int target;
+    vector<long> nums;
+    long target;
     
     string input;
-    int parsed = 0;
+    long parsed = 0;
     bool sucessful_parse = false;
 
     while (getline(cin, input)) {
@@ -83,10 +83,10 @@ int main() {
         }
     }   
     
-    vector<int> result = two_sum(nums, target);
+    vector<long> result = two_sum(nums, target);
 
     cout << endl;
-    if (result != vector<int>{0,0}) {
+    if (result != vector<long>{0,0}) {
         print_array(&result);
     }
     else {
