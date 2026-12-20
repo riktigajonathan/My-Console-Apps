@@ -61,6 +61,10 @@ void set_cursor(int x, int y) {
     std::cout << "\033[" << (y + 1) << ";" << (x + 1) << "H";
 }
 
+void set_cursor_visible(bool visible) {
+    std::cout << (visible ? "\033[?25h" : "\033[?25l") << std::flush;
+}
+
 // --- everything above this line is external libraries ---
 
 using namespace std;
@@ -90,18 +94,6 @@ struct tile {
     char visual = '.';
 };
 
-class Snake {
-    public:
-        vec2 position = {0, 0};
-        vec2 direction = {1, 0};
-
-        void change_dir(vec2 new_dir) {
-            if (!new_dir.is_equal(direction.invert())) {
-                direction = new_dir;
-            }
-        }
-};
-
 class Canvas {
     public:
         vector<tile> tiles;
@@ -120,15 +112,26 @@ class Canvas {
         }
 
         void draw() {
-            set_cursor(0, 0);
-
             for (int i = 0; i < static_cast<int>(tiles.size()); i++) {
+                set_cursor(0, 0);
                 cout << tiles[i].visual;
-                if ((i + 1) % size.x == 0) {
-                    cout << '\n';
-                }
             }
-            cout << flush;
+        }
+};
+
+class Snake {
+    public:
+        vec2 position = {0, 0};
+        vec2 direction = {1, 0};
+
+        void change_dir(vec2 new_dir) {
+            if (!new_dir.is_equal(direction.invert())) {
+                direction = new_dir;
+            }
+        }
+
+        void draw(Canvas* canvas) {
+            //
         }
 };
 
@@ -142,6 +145,7 @@ int main() {
     Canvas canvas;
 
     canvas.init(width, height);
+    set_cursor_visible(false);
 
     while (true) {
         input.poll();
@@ -158,10 +162,12 @@ int main() {
             break;
         }
         
+        snake.draw(&canvas);
         canvas.draw();
 
         usleep(move_delay);
     }
 
+    set_cursor_visible(true);
     return 0;
 }
