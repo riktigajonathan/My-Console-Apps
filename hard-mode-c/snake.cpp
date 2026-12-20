@@ -77,6 +77,11 @@ struct vec2 {
     }
 };
 
+struct tile {
+    vec2 position = {0, 0};
+    char visual = '.';
+};
+
 class Snake {
     public:
         vec2 position = {0, 0};
@@ -113,8 +118,6 @@ int main() {
         } else if (input.was_key_pressed('q')) {
             break;
         }
-
-        cout << snake.direction.to_string() << endl;
         
         usleep(move_delay);
     }
