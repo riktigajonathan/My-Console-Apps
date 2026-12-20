@@ -76,6 +76,10 @@ struct vec2 {
     int x = 0;
     int y = 0;
 
+    vec2 add(vec2 target) {
+        return vec2 {x + target.x, y + target.y};
+    }
+
     vec2 invert() {
         return vec2 {-x, -y};
     }
@@ -128,7 +132,8 @@ class Canvas {
 
         void draw() {
             for (tile* t : tiles) {
-                set_cursor(t->position.x, t->position.y);
+                // times x by 2 because of char aspect ratio being 1:2
+                set_cursor(t->position.x*2, t->position.y);
                 cout << t->visual;
             }
             set_cursor(0, size.y);
@@ -208,22 +213,24 @@ class Snake {
             }
         }
 
-        void remove_tile(tile* t) {
-            if (linked_canvas != nullptr) {
-                linked_canvas->remove_tile(t);
-            }
-            for (size_t i = 0; i < tiles.size(); ++i) {
-                if (tiles[i] == t) {
-                    delete tiles[i];
-                    tiles.erase(tiles.begin() + static_cast<long>(i));
-                    return;
+        void move() {
+            if (!tiles.empty()) {
+                tile new_tile = *tiles[tiles.size() - 1];
+                new_tile.position = new_tile.position.add(direction);
+                add_tile(new_tile);
+
+                tile* old_tail = tiles.front();
+                if (linked_canvas != nullptr) {
+                    linked_canvas->remove_tile(old_tail);
                 }
+                delete old_tail;
+                tiles.erase(tiles.begin());
             }
         }
 };
 
 // in microseconds
-useconds_t move_delay = 160000;
+useconds_t move_delay = 100000;
 
 int main() {
     TerminalInput input;
@@ -241,17 +248,18 @@ int main() {
         input.poll();
         
         if (input.was_key_pressed('w')) {
-            snake.change_dir({0,1});
+            snake.change_dir({0,-1});
         } else if (input.was_key_pressed('a')) {
             snake.change_dir({-1,0});
         } else if (input.was_key_pressed('s')) {
-            snake.change_dir({0,-1});
+            snake.change_dir({0,1});
         } else if (input.was_key_pressed('d')) {
             snake.change_dir({1,0});
         } else if (input.was_key_pressed('q')) {
             break;
         }
-        
+        snake.move();
+
         canvas.draw();
 
         usleep(move_delay);
