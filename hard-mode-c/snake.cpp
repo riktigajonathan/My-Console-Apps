@@ -4,6 +4,7 @@
 #include <iostream>
 #include <termios.h>
 #include <unistd.h>
+#include <string>
 
 class TerminalInput {
 public:
@@ -55,7 +56,9 @@ private:
     std::array<bool, 256> pressed_this_tick_{};
 };
 
-// --- everything above this line wasnt written by me ---
+// --- everything above this line is external libraries ---
+
+using namespace std;
 
 struct vec2 {
     int x = 0;
@@ -68,6 +71,10 @@ struct vec2 {
     bool is_equal(vec2 target) {
         return (target.x == x && target.y == y);
     }
+
+    string to_string() {
+        return "{" + std::to_string(x) + ", " + std::to_string(y) + "}";
+    }
 };
 
 class Snake {
@@ -76,7 +83,7 @@ class Snake {
         vec2 direction = {1, 0};
 
         void change_dir(vec2 new_dir) {
-            if (!new_dir.is_equal(direction)) {
+            if (!new_dir.is_equal(direction.invert())) {
                 direction = new_dir;
             }
         }
@@ -94,7 +101,7 @@ int main() {
 
     while (true) {
         input.poll();
-
+        
         if (input.was_key_pressed('w')) {
             snake.change_dir({0,1});
         } else if (input.was_key_pressed('a')) {
@@ -103,7 +110,11 @@ int main() {
             snake.change_dir({0,-1});
         } else if (input.was_key_pressed('d')) {
             snake.change_dir({1,0});
+        } else if (input.was_key_pressed('q')) {
+            break;
         }
+
+        cout << snake.direction.to_string() << endl;
         
         usleep(move_delay);
     }
