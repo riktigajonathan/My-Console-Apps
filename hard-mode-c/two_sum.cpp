@@ -7,10 +7,6 @@
 using namespace std;
 
 bool try_parse(string* input, int* out) {
-    if (!input || !out) {
-        return false;
-    }
-
     try {
         *out = stoi(*input);
         return true;
@@ -23,17 +19,27 @@ bool try_parse(string* input, int* out) {
     }
 }
 
-tuple<int, int> two_sum(vector<int> nums, int target) {
+vector<int> two_sum(vector<int> nums, int target) {
     const int size = nums.size();
 
     for (int i = 0; i < size; i++) {
         for (int j = 0; j < size; j++) {
             if (i == j) continue;
 
-            if (i + j == target) {
-                
+            if (nums[i] + nums[j] == target) {
+                return {i, j};
             }
         }
+    }
+
+    return {0, 0};
+}
+
+void print_array(vector<int>* array) {
+    string output;
+    
+    for (int i = 0; i < *array.size(); i++) {
+        output += array[i];
     }
 }
 
@@ -58,7 +64,8 @@ int main() {
         }
     }
 
-    two_sum(nums, 9);
+    vector<int> result = two_sum(nums, 9);
+    print_array(*result);
 
     return 0;
 }
