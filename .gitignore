@@ -58,3 +58,4 @@ CodeCoverage/
 TestResult.xml
 nunit-*.xml
 hard-mode-c/two_sum
+hard-mode-c/snake
