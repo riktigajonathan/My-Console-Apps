@@ -11,25 +11,40 @@ class Program
         const int screenHeight = 720;
 
         const int TILE_SIZE = 16; // move this to Tile.cs later
-        const int TILE_HEIGHT = 12; // number of tiles to fit into renderHeight
+
+        const int GAME_HEIGHT = 12; // number of tiles to fit into renderHeight
+        const int GAME_WIDTH = 6; // max number of tiles to show on renderWidth
+
+        const int BAR_HEIGHT = 8;
 
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-        Raylib.InitWindow(screenWidth, screenHeight, "raylib [core] example - 2d camera");
+        Raylib.InitWindow(screenWidth, screenHeight, "Boulder Dash Plus");
 
+        float GetCameraZoom() =>
+        Raylib.GetRenderHeight() / (float)(GAME_HEIGHT * TILE_SIZE + BAR_HEIGHT);
+        Vector2 GetCameraOffset()
+        {
+            float zoom = GetCameraZoom();
+            float barScreenHeight = BAR_HEIGHT * zoom;
+            return new(
+                Raylib.GetRenderWidth() / 2.0f,
+                (Raylib.GetRenderHeight() - barScreenHeight) / 2.0f
+            );
+        }
         Camera2D camera = new()
         {
             Target = Vector2.Zero,
-            Offset = new Vector2(Raylib.GetRenderWidth() / 2.0f, Raylib.GetRenderHeight() / 2.0f),
+            Offset = GetCameraOffset(),
             Rotation = 0.0f,
-            Zoom = 1.0f
+            Zoom = GetCameraZoom(),
         };
 
         Raylib.SetTargetFPS(60);
 
         while (!Raylib.WindowShouldClose())
         {
-            camera.Offset = new Vector2(Raylib.GetRenderWidth() / 2.0f, Raylib.GetRenderHeight() / 2.0f);
-            camera.Zoom = Raylib.GetRenderHeight()/(float)(TILE_HEIGHT*TILE_SIZE);
+            camera.Zoom = GetCameraZoom();
+            camera.Offset = GetCameraOffset();
             
             Raylib.BeginDrawing();
             Raylib.ClearBackground(Color.Black);
@@ -37,13 +52,23 @@ class Program
             Raylib.BeginMode2D(camera);
 
             Random rng = new();
-            for (int i = 0; i < TILE_HEIGHT; i++)
+            for (int i = 0; i < GAME_HEIGHT; i++)
             {
                 var color = Color.FromHSV(rng.Next(0,360), 1f, 1f);
-                Raylib.DrawRectangle(TILE_SIZE/2,i*TILE_SIZE-(TILE_SIZE*TILE_HEIGHT/2),TILE_SIZE,TILE_SIZE,color); 
+                Raylib.DrawRectangle(-TILE_SIZE/2,i*TILE_SIZE-(TILE_SIZE*GAME_HEIGHT/2),TILE_SIZE,TILE_SIZE,color); 
             }
             
             Raylib.EndMode2D();
+
+            // draw bar
+            Raylib.DrawRectangle(
+                0,
+                Raylib.
+                GetRenderHeight()-(int)(BAR_HEIGHT*camera.Zoom),
+                Raylib.GetRenderWidth(), 
+                (int)(BAR_HEIGHT*camera.Zoom), 
+                Color.Blue
+            );
 
             Raylib.EndDrawing();
         }
