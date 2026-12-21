@@ -9,6 +9,9 @@ class Program
     {
         const int screenWidth = 1280;
         const int screenHeight = 720;
+        
+        Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
+        Raylib.InitWindow(screenWidth, screenHeight, "Boulder Dash Plus");
 
         const int TILE_SIZE = 16; // move this to Tile.cs later
 
@@ -16,9 +19,6 @@ class Program
         const int GAME_WIDTH = 6; // max number of tiles to show on renderWidth
 
         const int BAR_HEIGHT = 8;
-
-        Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
-        Raylib.InitWindow(screenWidth, screenHeight, "Boulder Dash Plus");
 
         float GetCameraZoom() =>
         Raylib.GetRenderHeight() / (float)(GAME_HEIGHT * TILE_SIZE + BAR_HEIGHT);
