@@ -63,8 +63,7 @@ class Program
             // draw bar
             Raylib.DrawRectangle(
                 0,
-                Raylib.
-                GetRenderHeight()-(int)(BAR_HEIGHT*camera.Zoom),
+                Raylib.GetRenderHeight()-(int)(BAR_HEIGHT*camera.Zoom),
                 Raylib.GetRenderWidth(), 
                 (int)(BAR_HEIGHT*camera.Zoom), 
                 Color.Blue
