@@ -61,11 +61,14 @@ class Program
             Raylib.EndMode2D();
 
             // draw bar
+            int barHeight = (int)(BAR_HEIGHT*camera.Zoom);
+            int barY = Raylib.GetRenderHeight()-barHeight;
+
             Raylib.DrawRectangle(
                 0,
-                Raylib.GetRenderHeight()-(int)(BAR_HEIGHT*camera.Zoom),
+                barY,
                 Raylib.GetRenderWidth(), 
-                (int)(BAR_HEIGHT*camera.Zoom), 
+                barHeight, 
                 Color.Blue
             );
 
