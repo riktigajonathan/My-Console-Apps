@@ -1,30 +1,21 @@
 namespace boulder_dash_plus;
 
 using Raylib_cs;
-using System.IO;
 
 class TextureManager
 {
-    public static Dictionary<string, Texture2D> Sprites = new();
+    public static Dictionary<string, Texture2D> Sprites = new(StringComparer.OrdinalIgnoreCase);
 
-    public static void LoadSprites(string manifestPath = "Assets/assets-manifest.json")
+    public static void LoadSprites(string folder = "Assets")
     {
-        var result = new Dictionary<string, Texture2D>(StringComparer.OrdinalIgnoreCase);
-        if (!File.Exists(manifestPath)) return;
-
-        foreach (string rawLine in File.ReadAllLines(manifestPath))
+        foreach (string file in Directory.EnumerateFiles(folder, "*.png", SearchOption.AllDirectories))
         {
-            string relPath = rawLine.Trim().Replace('\\', '/');
-            if (string.IsNullOrEmpty(relPath)) continue;
-
-            if (!relPath.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) continue;
-
-            string fullAssetPath = $"Assets/{relPath}";
-            Texture2D tex = Raylib.LoadTexture(fullAssetPath);
+            string key = Path.GetRelativePath(folder, file).Replace('\\', '/');
+            Texture2D tex = Raylib.LoadTexture(file);
             Raylib.SetTextureFilter(tex, TextureFilter.Point);
-            result[relPath] = tex;
+            Sprites[key] = tex;
         }
 
-        Sprites = result;
+        Console.WriteLine($"Loaded {Sprites.Count} textures");
     }
 }
