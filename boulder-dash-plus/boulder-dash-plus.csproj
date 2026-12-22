@@ -6,7 +6,6 @@
     <RootNamespace>boulder_dash_plus</RootNamespace>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <PublishAot>true</PublishAot>
     <InvariantGlobalization>true</InvariantGlobalization>
   </PropertyGroup>
 
@@ -15,32 +14,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <None Include="Assets\**\*.*" Exclude="Assets\**\manifest.json;Assets\**\*.aseprite;Assets\**\*.psd">
+    <None Include="Assets\**\*.*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
-
-  <Target Name="GenerateAssetManifest"
-          AfterTargets="Build"
-          Inputs="@(None)"
-          Outputs="$(OutDir)Assets\manifest.json">
-    <ItemGroup>
-      <_SpriteFiles Include="Assets\Sprites\**\*.*" Exclude="Assets\Sprites\**\*.aseprite;Assets\Sprites\**\*.psd" />
-      <_SpriteEntries Include="@(_SpriteFiles->'&quot;Assets/Sprites/$([System.String]::Copy('%(RecursiveDir)%(Filename)%(Extension)').Replace('\','/'))&quot;')" />
-    </ItemGroup>
-
-    <MakeDir Directories="$(OutDir)Assets" />
-    <PropertyGroup>
-      <_ManifestJson>[
-@(_SpriteEntries, ',
-')
-]</_ManifestJson>
-    </PropertyGroup>
-
-    <WriteLinesToFile File="$(OutDir)Assets\manifest.json"
-                      Lines="$(_ManifestJson)"
-                      Overwrite="true"
-                      Encoding="UTF-8" />
-  </Target>
 
 </Project>

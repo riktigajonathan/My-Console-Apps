@@ -6,6 +6,8 @@ class Program
 {
     static void Main(string[] args)
     {
+        Directory.SetCurrentDirectory(AppContext.BaseDirectory);
+
         const int screenWidth = 1280;
         const int screenHeight = 720;
 
