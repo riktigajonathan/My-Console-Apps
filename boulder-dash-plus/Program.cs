@@ -1,6 +1,5 @@
 ﻿namespace boulder_dash_plus;
 
-using System.Numerics;
 using Raylib_cs;
 
 class Program
@@ -19,7 +18,6 @@ class Program
         while (!Raylib.WindowShouldClose())
         {   
             screenManager.Update();
-
             Raylib.BeginDrawing();
             screenManager.Draw();
             Raylib.EndDrawing();
