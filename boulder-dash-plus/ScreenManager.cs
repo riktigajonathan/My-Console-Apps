@@ -10,17 +10,15 @@ interface IScreen
 
 class ScreenManager
 {
-    private IScreen? currentScrene;
+    private IScreen? currentScreen;
 
     public void SwitchScreen(IScreen screen)
     {
-        if (currentScrene == null) return;
-
-        currentScrene.Exit();
-        currentScrene = screen;
-        currentScrene.Enter();
+        if (currentScreen != null) currentScreen.Exit();
+        currentScreen = screen;
+        currentScreen.Enter();
     }
 
-    public void Draw() { if (currentScrene != null) currentScrene.Draw(); }
-    public void Update() { if (currentScrene != null) currentScrene.Update(); }
+    public void Draw() { if (currentScreen != null) currentScreen.Draw(); }
+    public void Update() { if (currentScreen != null) currentScreen.Update(); }
 }
