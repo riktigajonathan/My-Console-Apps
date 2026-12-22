@@ -12,6 +12,8 @@ class Program
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
         Raylib.InitWindow(screenWidth, screenHeight, "Boulder Dash Plus");
 
+        TextureManager.LoadSprites();
+
         ScreenManager screenManager = new();
         screenManager.SwitchScreen(new Editor());
 
