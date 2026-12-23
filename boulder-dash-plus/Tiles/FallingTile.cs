@@ -6,6 +6,9 @@ using Raylib_cs;
 abstract class FallingTile : Tile
 {
     public bool IsFalling { get; private set; }
+    public int FallDistance { get; private set; }
+
+    protected virtual int LethalFallDistance => 1;
 
     protected FallingTile(Texture2D texture) : base(texture) { }
 
@@ -13,16 +16,27 @@ abstract class FallingTile : Tile
     {
         Tile below = world[X, Y + 1];
 
-        if (below is Empty || below is IKillable)
-        {
-            if (below is IKillable killable)
-            {
-                killable.Kill();
-            }
+        bool isLethalFall = FallDistance > LethalFallDistance;
 
+        if (below is Empty)
+        {
             IsFalling = true;
+            FallDistance++;
             world.Move(this, X, Y + 1);
             return;
+        }
+
+        if (below is IKillable killable && (IsFalling && FallDistance >= LethalFallDistance || isLethalFall))
+        {
+            OnLethalImpact(world, below);
+            killable.Kill();
+            world.Move(this, X, Y + 1);
+            return;
+        }
+
+        if (IsFalling && FallDistance > LethalFallDistance)
+        {
+            OnLethalImpact(world, below);
         }
 
         if (below is FallingTile)
@@ -42,7 +56,13 @@ abstract class FallingTile : Tile
             }
         }
 
+        FallDistance = 0;
         IsFalling = false;
+    }
+
+    protected virtual void OnLethalImpact(World world, Tile target)
+    {
+        //
     }
 
     private static bool CanRollTo(World world, int targetX, int targetY)
