@@ -10,11 +10,11 @@ class Spark : Tile
         Y = y;
     }
 
-    public bool Done => age >= 5;
+    public bool Done => age >= 2;
 
     public void Advance()
     {
         age++;
-        if (age < 5) texture = Load($"bomb{age + 2}");
+        texture = Load("bomb3");
     }
 }

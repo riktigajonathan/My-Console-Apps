@@ -5,7 +5,11 @@ class Player : Tile, IKillable
 {
     public bool IsDead { get; set; } = false;
 
-    public Player() : base(Load("player_U1"))
+    // kept between levels, like in the original
+    private static char facing = 'R';
+    private static int frame = 1;
+
+    public Player() : base(Load($"player_{facing}{frame}"))
     {
         
     }
@@ -23,6 +27,8 @@ class Player : Tile, IKillable
 
         int newX = X + Direction.X, newY = Y + Direction.Y;
         Tile newTile = world[newX, newY];
+
+        Animate();
 
         if (ShiftHeld)
         {
@@ -54,6 +60,23 @@ class Player : Tile, IKillable
 
         Direction = (0, 0);
         ShiftHeld = false;
+    }
+
+    // turns to face the key. every normal arrow press swaps frame,
+    // even when the way is blocked. shift only turns
+    private void Animate()
+    {
+        facing = Direction switch
+        {
+            (0, -1) => 'U',
+            (0, 1) => 'D',
+            (-1, 0) => 'L',
+            _ => 'R'
+        };
+
+        if (!ShiftHeld) frame = 3 - frame;
+
+        texture = Load($"player_{facing}{frame}");
     }
 
     // finishes a move, unless something got in the way
