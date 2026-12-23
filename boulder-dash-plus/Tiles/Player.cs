@@ -75,4 +75,13 @@ class Player : Tile, IKillable
             ShiftHeld = true;
         }
     }
+
+    public void Kill ()
+    {
+        System.Console.WriteLine("You died!");
+        // temporary instant restart
+        LevelPack? levelPack = Levels.LoadLevelPack();
+        if (levelPack != null)
+            ScreenManager.SwitchScreen(new Game(levelPack));
+    }
 }

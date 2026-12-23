@@ -16,17 +16,15 @@ class Program
 
         TextureManager.LoadSprites();
 
-        ScreenManager screenManager = new();
-
         LevelPack? levelPack = Levels.LoadLevelPack();
         if (levelPack != null)
-            screenManager.SwitchScreen(new Game(levelPack));
+            ScreenManager.SwitchScreen(new Game(levelPack));
 
         while (!Raylib.WindowShouldClose())
         {   
-            screenManager.Update();
+            ScreenManager.Update();
             Raylib.BeginDrawing();
-            screenManager.Draw();
+            ScreenManager.Draw();
             Raylib.EndDrawing();
         }
 

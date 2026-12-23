@@ -70,7 +70,7 @@ interface IPushable
 
         Tile self = (Tile)this;
         if (world[self.X + direction.x, self.Y + direction.y] is not Empty) return false;
-
+        
         world.Move(self, direction);
         return true;
     }

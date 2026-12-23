@@ -12,13 +12,13 @@ class ScreenManager
 {
     public static IScreen? CurrentScreen;
 
-    public void SwitchScreen(IScreen screen)
+    public static void SwitchScreen(IScreen screen)
     {
         if (CurrentScreen != null) CurrentScreen.Exit();
         CurrentScreen = screen;
         CurrentScreen.Enter();
     }
 
-    public void Draw() { if (CurrentScreen != null) CurrentScreen.Draw(); }
-    public void Update() { if (CurrentScreen != null) CurrentScreen.Update(); }
+    public static void Draw() { if (CurrentScreen != null) CurrentScreen.Draw(); }
+    public static void Update() { if (CurrentScreen != null) CurrentScreen.Update(); }
 }
