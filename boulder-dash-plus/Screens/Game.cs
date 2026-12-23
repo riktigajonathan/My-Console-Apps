@@ -36,7 +36,7 @@ class Game : IScreen
     }
 
     LevelPack levelPack;
-    int levelIndex = 1;
+    int levelIndex = 0;
     Tile[,] map;
     Player? player;
 
