@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using boulder_dash_plus;
 using Raylib_cs;
 
@@ -14,80 +13,129 @@ class Player : Tile, IKillable
     public (int X, int Y) Direction;
     public bool ShiftHeld = false;
 
-    public override void Update(World world)
+    // where the player is heading. same as X, Y when standing still
+    public (int X, int Y) Target;
+
+    // handles the key press queued since the last tick
+    public void Act(World world)
     {
-        if (Direction == (0, 0))
-        {
-            ShiftHeld = false;
-            return;
-        }
+        if (Direction == (0, 0)) return;
 
         int newX = X + Direction.X, newY = Y + Direction.Y;
         Tile newTile = world[newX, newY];
-        
-        bool openTile = newTile is Empty;
 
-        if (newTile is IInteractable interactable)
+        if (ShiftHeld)
         {
-            interactable.Interact();
-            openTile = true;
+            // take dirt or a diamond without moving
+            if (newTile is Diamond) world.CollectDiamond();
+            if (newTile is Diamond or Dirt or DirtSnow) world.Set(new Empty(), newX, newY);
         }
-        if (newTile is IPushable pushable)
+        else if (newTile is Boulder or Bomb)
         {
-            openTile = pushable.Push(Direction, world);
-        }
+            // pushing works in all four directions and happens at once
+            int beyondX = newX + Direction.X, beyondY = newY + Direction.Y;
 
-        if (openTile)
-        {
-            if (!ShiftHeld)
+            if (world[beyondX, beyondY] is Empty)
             {
+                world.Move(newTile, beyondX, beyondY);
                 world.Move(this, newX, newY);
-            } 
-            else
-            {
-                world.Set(new Empty(), newX, newY);
+                Target = (newX, newY);
             }
+        }
+        else if (newTile is Exit)
+        {
+            if (world.Diamonds >= world.DiamondsRequired) world.LevelComplete = true;
+        }
+        else if (newTile is Empty or Dirt or DirtSnow or Diamond or Key or Door)
+        {
+            // only a request: the map changes in Commit, after physics
+            Target = (newX, newY);
         }
 
         Direction = (0, 0);
         ShiftHeld = false;
     }
 
-    public void CheckInput()
+    // finishes a move, unless something got in the way
+    public void Commit(World world)
     {
-        if (Raylib.IsKeyDown(KeyboardKey.W) || Raylib.IsKeyDown(KeyboardKey.Up)) 
+        if (Target == (X, Y)) return;
+
+        Tile newTile = world[Target.X, Target.Y];
+        bool canEnter = newTile is Empty or Dirt or DirtSnow;
+
+        if (newTile is Diamond)
         {
-            Direction = (0, -1);
-        } 
-        else if (Raylib.IsKeyDown(KeyboardKey.A) || Raylib.IsKeyDown(KeyboardKey.Left)) 
+            world.CollectDiamond();
+            canEnter = true;
+        }
+        if (newTile is Key)
         {
-            Direction = (-1, 0);
-        } 
-        else if (Raylib.IsKeyDown(KeyboardKey.S) || Raylib.IsKeyDown(KeyboardKey.Down)) 
+            world.Keys["$%^".IndexOf(newTile.Symbol)]++;
+            canEnter = true;
+        }
+        if (newTile is Door)
         {
-            Direction = (0, 1);
-        } 
-        else if (Raylib.IsKeyDown(KeyboardKey.D) || Raylib.IsKeyDown(KeyboardKey.Right)) 
-        {
-            Direction = (1, 0);
+            int color = "!@#".IndexOf(newTile.Symbol);
+
+            if (world.Keys[color] > 0)
+            {
+                world.Keys[color]--;
+                canEnter = true;
+            }
         }
 
-        if (Raylib.IsKeyDown(KeyboardKey.LeftShift) || Raylib.IsKeyDown(KeyboardKey.RightShift))
+        if (canEnter)
         {
-            ShiftHeld = true;
+            world.Move(this, Target.X, Target.Y);
+        }
+        else
+        {
+            Target = (X, Y);
         }
     }
 
+    // call every frame. the first press since the last tick wins,
+    // and holding a key uses the normal key repeat, like in DOS
+    public void CheckInput()
+    {
+        if (Direction != (0, 0)) return;
+
+        if (Pressed(KeyboardKey.W) || Pressed(KeyboardKey.Up)) 
+        {
+            Direction = (0, -1);
+        } 
+        else if (Pressed(KeyboardKey.A) || Pressed(KeyboardKey.Left)) 
+        {
+            Direction = (-1, 0);
+        } 
+        else if (Pressed(KeyboardKey.S) || Pressed(KeyboardKey.Down)) 
+        {
+            Direction = (0, 1);
+        } 
+        else if (Pressed(KeyboardKey.D) || Pressed(KeyboardKey.Right)) 
+        {
+            Direction = (1, 0);
+        }
+        else
+        {
+            return;
+        }
+
+        ShiftHeld = Raylib.IsKeyDown(KeyboardKey.LeftShift) || Raylib.IsKeyDown(KeyboardKey.RightShift);
+    }
+
+    private static bool Pressed(KeyboardKey key) =>
+        Raylib.IsKeyPressed(key) || Raylib.IsKeyPressedRepeat(key);
+
+    // everything around the player turns into diamonds
     public void OnKilled(World world)
     {
-        int offset = -1;
-        int size = 3;
-
-        for (int i = 0; i < size; i++)
+        for (int x = Target.X - 1; x <= Target.X + 1; x++)
         {
-            for (int j = 0; j < size; j++)
+            for (int y = Target.Y - 1; y <= Target.Y + 1; y++)
             {
-                world.Set(new Diamond(), X+i+offset, Y+j+offset);
+                world.Set(new Diamond(), x, y);
             }
         }
     }

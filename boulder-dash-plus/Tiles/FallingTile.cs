@@ -1,72 +1,64 @@
 namespace boulder_dash_plus;
 
-using System.Numerics;
 using Raylib_cs;
 
 abstract class FallingTile : Tile
 {
-    public bool IsFalling { get; private set; }
-    public int FallDistance { get; private set; }
-
-    protected virtual int LethalFallDistance => 1;
-
     protected FallingTile(Texture2D texture) : base(texture) { }
 
-    public override void Update(World world)
+    // one physics step. returns true if a bomb blast should end the pass
+    public bool Fall(World world)
     {
-        Tile below = world[X, Y + 1];
+        if (Y + 1 >= world.Height) return false;
 
-        bool isLethalFall = FallDistance > LethalFallDistance;
+        Tile below = world[X, Y + 1];
 
         if (below is Empty)
         {
-            IsFalling = true;
-            FallDistance++;
             world.Move(this, X, Y + 1);
-            return;
+            return Land(world);
         }
 
-        if (below is IKillable killable && (IsFalling && FallDistance >= LethalFallDistance || isLethalFall))
-        {
-            OnLethalImpact(world, below);
-            killable.Kill(world);
-            world.Move(this, X, Y + 1);
-            return;
-        }
-
-        if (IsFalling && FallDistance > LethalFallDistance)
-        {
-            OnLethalImpact(world, below);
-        }
-
+        // only rolls off boulders, diamonds and bombs. right is tried first
         if (below is FallingTile)
         {
-            if (CanRollTo(world, X - 1, Y))
+            foreach (int side in new[] { 1, -1 })
             {
-                IsFalling = true;
-                world.Move(this, X - 1, Y);
-                return;
-            }
+                if (world[X + side, Y] is not Empty || world[X + side, Y + 1] is not Empty) continue;
 
-            if (CanRollTo(world, X + 1, Y))
-            {
-                IsFalling = true;
-                world.Move(this, X + 1, Y);
-                return;
+                world.Move(this, X + side, Y + 1);
+                if (world[X, Y + 1] == world.Player) world.KillPlayer();
+                break;
             }
         }
 
-        FallDistance = 0;
-        IsFalling = false;
+        return false;
     }
 
-    protected virtual void OnLethalImpact(World world, Tile target)
+    // called right after falling one step, to check what is underneath now
+    private bool Land(World world)
     {
-        //
-    }
+        int targetY = Y + 1;
+        Tile target = world[X, targetY];
 
-    private static bool CanRollTo(World world, int targetX, int targetY)
-    {
-        return world[targetX, targetY] is Empty && world[targetX, targetY + 1] is Empty;
+        if (target == world.Player)
+        {
+            world.KillPlayer();
+        }
+        else if (target is Monster or Bomb)
+        {
+            return world.ImpactExplosion(X, targetY);
+        }
+        else if (target is Diamond && this is Boulder)
+        {
+            world.Set(new Boulder(), X, targetY); // the diamond gets crushed
+        }
+        else if (this is Bomb && target is not Empty)
+        {
+            world.BombExplosion(X, targetY);
+            return true;
+        }
+
+        return false;
     }
 }
