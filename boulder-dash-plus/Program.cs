@@ -1,4 +1,4 @@
-﻿namespace boulder_dash_plus;
+namespace boulder_dash_plus;
 
 using Raylib_cs;
 
@@ -13,7 +13,7 @@ class Program
 
         Raylib.SetConfigFlags(ConfigFlags.ResizableWindow);
         Raylib.InitWindow(screenWidth, screenHeight, "Bomber och Bumlingar");
-        DosScreen.Load(); // needs: using boulder_dash_plus;;
+        DosScreen.Load(); 
 
         TextureManager.LoadSprites();
 
