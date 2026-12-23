@@ -30,18 +30,23 @@ class Game : IScreen
             Rotation = 0.0f,
             Zoom = GetCameraZoom(),
         };
+    Vector2 GetPlayerCenter() 
+    {
+        return new Vector2(player!.X + 0.5f, player.Y + 0.5f) * Tile.Size;
+    }
 
     LevelPack levelPack;
     int levelIndex = 1;
     Tile[,] map;
+    Player? player;
 
     public Game(LevelPack levelPack)
     {
         this.levelPack = levelPack;
-        this.map = BuildMap(levelPack, levelIndex);
+        this.map = BuildMap();
     }
 
-    public static Tile[,] BuildMap(LevelPack levelPack, int levelIndex)
+    public Tile[,] BuildMap()
     {
         Level level = levelPack.Levels[levelIndex];
         int height = level.Rows.Length;
@@ -57,6 +62,8 @@ class Game : IScreen
                 tile.X = x;
                 tile.Y = y;
                 map[x, y] = tile;
+
+                if (tile is Player) player = (Player)tile;
             }
         }
 
@@ -74,6 +81,11 @@ class Game : IScreen
     {
         camera.Zoom = GetCameraZoom();
         camera.Offset = GetCameraOffset();
+
+        if (player != null)
+        {
+            camera.Target = GetPlayerCenter();
+        }
     }
 
     public void Draw()
