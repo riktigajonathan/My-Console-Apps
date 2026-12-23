@@ -21,7 +21,7 @@ abstract class Tile
 
     public virtual void Draw()
     {
-        Raylib.DrawTexture(texture, X, Y, Color.White);
+        Raylib.DrawTexture(texture, X*Size, Y*Size, Color.White);
     }
 
     public static Tile FromChar(char symbol) => symbol switch

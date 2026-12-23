@@ -32,10 +32,32 @@ class Game : IScreen
         };
 
     LevelPack levelPack;
+    int levelIndex = 0;
+    Tile[,] map;
 
     public Game(LevelPack levelPack)
     {
         this.levelPack = levelPack;
+        this.map = BuildMap(levelPack, levelIndex);
+    }
+
+    public static Tile[,] BuildMap(LevelPack levelPack, int levelIndex)
+    {
+        Level level = levelPack.Levels[levelIndex];
+        int height = level.Rows.Length;
+        int width = level.Rows[0].Length;
+
+        Tile[,] map = new Tile[width, height];
+
+        for (int y = 0; y < height; y++) 
+        {
+            for (int x = 0; x < width; x++) 
+            {
+                map[x, y] = Tile.FromChar(level.Rows[y][x]);
+            }
+        }
+
+        return map;
     }
 
     public void Enter()
