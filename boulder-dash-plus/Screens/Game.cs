@@ -38,7 +38,7 @@ class Game : IScreen
     }
 
     LevelPack levelPack;
-    int levelIndex = 0;
+    int levelIndex = 10;
 
     World world;
     float timer;
