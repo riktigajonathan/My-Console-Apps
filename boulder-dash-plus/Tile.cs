@@ -41,7 +41,7 @@ abstract class Tile
         '!' => new Door(KeyColor.White),
         '@' => new Door(KeyColor.Red),
         '#' => new Door(KeyColor.Green),
-        _ => throw new InvalidDataException($"Unknown tile '{symbol}'")
+        _ => new Empty()
     };
 }
 

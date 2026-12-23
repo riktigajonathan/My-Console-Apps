@@ -79,7 +79,13 @@ class Game : IScreen
 
         Raylib.BeginMode2D(camera);
 
-        //
+        for (int row = 0; row < map.GetLength(0); row++)
+        {
+            for (int column = 0; column < map.GetLength(1); column++)
+            {
+                map[row,column].Draw();
+            }
+        }
         
         Raylib.EndMode2D();
 
