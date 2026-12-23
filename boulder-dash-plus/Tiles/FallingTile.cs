@@ -29,7 +29,7 @@ abstract class FallingTile : Tile
         if (below is IKillable killable && (IsFalling && FallDistance >= LethalFallDistance || isLethalFall))
         {
             OnLethalImpact(world, below);
-            killable.Kill();
+            killable.Kill(world);
             world.Move(this, X, Y + 1);
             return;
         }

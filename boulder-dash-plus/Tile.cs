@@ -56,15 +56,15 @@ interface IKillable
 {
     bool IsDead { get; set; }
 
-    void Kill()
+    void Kill(World world)
     {
         if (IsDead) return;
 
         IsDead = true;
-        OnKilled();
+        OnKilled(world);
     }
 
-    void OnKilled() { }
+    void OnKilled(World world) { }
 }
 
 interface IInteractable
