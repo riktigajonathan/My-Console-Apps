@@ -17,10 +17,20 @@ class Game : IScreen
 
     Camera2D camera;
 
-    float GetCameraZoom() =>
-        Raylib.GetRenderHeight() / (float)(GAME_HEIGHT * Tile.Size + BAR_HEIGHT);
-    Vector2 GetCameraOffset() =>
-        new((Raylib.GetRenderWidth() - GAME_WIDTH * Tile.Size * GetCameraZoom()) / 2.0f, 0);
+    float GetCameraZoom() => Math.Max(1, Math.Min(
+        Raylib.GetRenderWidth() / 320,
+        Raylib.GetRenderHeight() / 200));
+
+    // centers the 320x200 screen in the window
+    Vector2 GetCameraOffset()
+    {
+        int zoom = (int)GetCameraZoom();
+        return new(
+            (Raylib.GetRenderWidth() - 320 * zoom) / 2,
+            (Raylib.GetRenderHeight() - 200 * zoom) / 2
+        );
+    }
+
     Camera2D CreateCamera() => new()
         {
             Target = Vector2.Zero,
@@ -184,34 +194,53 @@ class Game : IScreen
 
     public void Draw()
     {
+        DosScreen.Begin();
         Raylib.ClearBackground(flash > 0 ? Color.White : Color.Black);
 
         var view = GetView();
+        var camera = new Camera2D { Target = new Vector2(view.X, view.Y) * Tile.Size, Zoom = 1 };
 
         Raylib.BeginMode2D(camera);
         world.Draw(view.X, view.Y, GAME_WIDTH, GAME_HEIGHT);
         Raylib.EndMode2D();
 
-        // draw bar
-        int barHeight = (int)(BAR_HEIGHT*camera.Zoom);
-        int barY = Raylib.GetRenderHeight()-barHeight;
-
-        Raylib.DrawRectangle(
-            0,
-            barY,
-            Raylib.GetRenderWidth(), 
-            barHeight, 
-            Color.Black
-        );
-        Raylib.DrawTextEx(
-            Raylib.GetFontDefault(),
-            $"Diamanter: {world.Diamonds} av {world.DiamondsRequired}   Liv: {lives}   Bana: {levelIndex}",
-            new Vector2(barHeight / 2, barY),
-            21,
-            2f,
-            Color.SkyBlue
-        );
+        DrawBar();
+        DosScreen.End();
     }
+
+    void DrawBar()
+    {
+        Color cyan = new Color(85, 255, 255, 255);
+        Color yellow = new Color(255, 255, 85, 255);
+
+        Raylib.DrawRectangle(0, 192, 320, 8, Color.Black);
+
+        BitmapFont.Draw("Diamanter:", 0, 193, 1, cyan);
+        BitmapFont.Draw($"{world.Diamonds}", 88, 193, 1, yellow);
+        BitmapFont.Draw("av", 120, 193, 1, cyan);
+        BitmapFont.Draw($"{world.DiamondsRequired}", 144, 193, 1, yellow);
+
+        // keys you are holding
+        string[] keyNames = { "icon_key_white", "icon_key_red", "icon_key_green" };
+        int keyX = 176;
+
+        for (int color = 0; color < 3; color++)
+        {
+            if (world.Keys[color] == 0) continue;
+
+            Raylib.DrawTexture(Icon(keyNames[color]), keyX, 193, Color.White);
+            keyX += 16;
+        }
+
+        // spare lives, from the right edge
+        for (int i = 0; i < lives - 1; i++)
+        {
+            Raylib.DrawTexture(Icon("icon_head"), 313 - i * 8, 193, Color.White);
+        }
+    }
+
+    static Texture2D Icon(string name) =>
+        TextureManager.Sprites[$"Sprites/Icons/{name}.png"];
 
     public void Exit() {}
 }
