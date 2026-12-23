@@ -24,6 +24,8 @@ abstract class Tile
         Raylib.DrawTexture(texture, X*Size, Y*Size, Color.White);
     }
 
+    public virtual void Update(World world) { }
+
     public static Tile FromChar(char symbol) => symbol switch
     {
         ' ' => new Empty(),
@@ -43,11 +45,6 @@ abstract class Tile
         '#' => new Door(KeyColor.Green),
         _ => new Empty()
     };
-}
-
-interface IFallable
-{
-    public void Fall() { }
 }
 
 interface IBreakable

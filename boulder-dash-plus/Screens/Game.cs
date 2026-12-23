@@ -10,6 +10,8 @@ class Game : IScreen
 
     const int BAR_HEIGHT = 8;
 
+    const float TICK = 0.15f; // seconds per game step
+
     Camera2D camera;
 
     float GetCameraZoom() =>
@@ -37,13 +39,15 @@ class Game : IScreen
 
     LevelPack levelPack;
     int levelIndex = 0;
-    Tile[,] map;
+
+    World world;
+    float timer;
     Player? player;
 
     public Game(LevelPack levelPack)
     {
         this.levelPack = levelPack;
-        this.map = BuildMap();
+        world = new(BuildMap());
     }
 
     public Tile[,] BuildMap()
@@ -74,11 +78,23 @@ class Game : IScreen
     {
         camera = CreateCamera();
 
+        if (player != null)
+        {
+            camera.Target = GetPlayerCenter();
+        }
+
         Raylib.SetTargetFPS(60);
     }
 
     public void Update()
     {
+        timer += Raylib.GetFrameTime();
+        if (timer >= TICK)
+        {
+            timer -= TICK;
+            world.Tick();
+        }
+
         camera.Zoom = GetCameraZoom();
         camera.Offset = GetCameraOffset();
 
@@ -93,15 +109,7 @@ class Game : IScreen
         Raylib.ClearBackground(Color.Black);
 
         Raylib.BeginMode2D(camera);
-
-        for (int row = 0; row < map.GetLength(0); row++)
-        {
-            for (int column = 0; column < map.GetLength(1); column++)
-            {
-                map[row,column].Draw();
-            }
-        }
-        
+        world.Draw();
         Raylib.EndMode2D();
 
         // draw bar

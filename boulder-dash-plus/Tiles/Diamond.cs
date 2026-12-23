@@ -1,6 +1,6 @@
 using boulder_dash_plus;
 
-class Diamond : Tile, IFallable, IBreakable, IInteractable
+class Diamond : FallingTile, IBreakable, IInteractable
 {
     public Diamond() : base(Load("diamond"))
     {
