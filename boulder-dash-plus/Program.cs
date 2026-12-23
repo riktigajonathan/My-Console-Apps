@@ -15,7 +15,7 @@ class Program
         Raylib.InitWindow(screenWidth, screenHeight, "Boulder Dash Plus");
 
         TextureManager.LoadSprites();
-
+        
         LevelPack? levelPack = Levels.LoadLevelPack();
         if (levelPack != null)
             ScreenManager.SwitchScreen(new Game(levelPack));

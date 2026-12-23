@@ -2,7 +2,7 @@ namespace boulder_dash_plus;
 
 using Raylib_cs;
 
-class TextureManager
+static class TextureManager
 {
     public static Dictionary<string, Texture2D> Sprites = new(StringComparer.OrdinalIgnoreCase);
 

@@ -8,7 +8,7 @@ interface IScreen
     public void Draw();
 }
 
-class ScreenManager
+static class ScreenManager
 {
     public static IScreen? CurrentScreen;
 

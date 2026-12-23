@@ -44,9 +44,10 @@ class Game : IScreen
     float flash;
     bool deathSeen;
 
-    public Game(LevelPack levelPack)
+    public Game(LevelPack levelPack, int levelIndex = 0)
     {
         this.levelPack = levelPack;
+        this.levelIndex = levelIndex;
         world = BuildWorld();
     }
 
@@ -200,14 +201,15 @@ class Game : IScreen
             barY,
             Raylib.GetRenderWidth(), 
             barHeight, 
-            Color.Blue
+            Color.Black
         );
-        Raylib.DrawText(
+        Raylib.DrawTextEx(
+            Raylib.GetFontDefault(),
             $"Diamanter: {world.Diamonds} av {world.DiamondsRequired}   Liv: {lives}   Bana: {levelIndex}",
-            barHeight / 2,
-            barY,
-            barHeight,
-            Color.White
+            new Vector2(barHeight / 2, barY),
+            21,
+            2f,
+            Color.SkyBlue
         );
     }
 
