@@ -77,4 +77,9 @@ class Player : Tile, IKillable
             ShiftHeld = true;
         }
     }
+
+    public void OnKilled()
+    {
+        
+    }
 }
