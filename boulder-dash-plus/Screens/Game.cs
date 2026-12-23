@@ -88,6 +88,8 @@ class Game : IScreen
 
     public void Update()
     {
+        player?.CheckInput();
+
         timer += Raylib.GetFrameTime();
         if (timer >= TICK)
         {
