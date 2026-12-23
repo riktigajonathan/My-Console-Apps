@@ -32,7 +32,7 @@ class Game : IScreen
         };
 
     LevelPack levelPack;
-    int levelIndex = 0;
+    int levelIndex = 1;
     Tile[,] map;
 
     public Game(LevelPack levelPack)
@@ -53,7 +53,10 @@ class Game : IScreen
         {
             for (int x = 0; x < width; x++) 
             {
-                map[x, y] = Tile.FromChar(level.Rows[y][x]);
+                Tile tile = Tile.FromChar(level.Rows[y][x]);
+                tile.X = x;
+                tile.Y = y;
+                map[x, y] = tile;
             }
         }
 
