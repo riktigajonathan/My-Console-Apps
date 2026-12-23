@@ -5,8 +5,6 @@ using System.Numerics;
 
 class Editor : IScreen
 {
-    const int TILE_SIZE = 16; 
-
     const int GAME_HEIGHT = 12; // number of tiles to fit into renderHeight
     const int GAME_WIDTH = 6; // max number of tiles to show on renderWidth
 
@@ -15,7 +13,7 @@ class Editor : IScreen
     Camera2D camera;
 
     float GetCameraZoom() =>
-        Raylib.GetRenderHeight() / (float)(GAME_HEIGHT * TILE_SIZE + BAR_HEIGHT);
+        Raylib.GetRenderHeight() / (float)(GAME_HEIGHT * Tile.Size + BAR_HEIGHT);
     Vector2 GetCameraOffset()
     {
         float zoom = GetCameraZoom();
@@ -56,7 +54,7 @@ class Editor : IScreen
         for (int i = 0; i < GAME_HEIGHT; i++)
         {
             var color = Color.FromHSV(rng.Next(0,360), 1f, 1f);
-            Raylib.DrawRectangle(-TILE_SIZE/2,i*TILE_SIZE-(TILE_SIZE*GAME_HEIGHT/2),TILE_SIZE,TILE_SIZE,color); 
+            Raylib.DrawRectangle(-Tile.Size/2,i*Tile.Size-(Tile.Size*GAME_HEIGHT/2),Tile.Size,Tile.Size,color); 
         }
         
         Raylib.EndMode2D();
