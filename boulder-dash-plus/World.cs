@@ -27,6 +27,11 @@ class World
         Set(new Empty(), tile.X, tile.Y);
         Set(tile, x, y);
     }
+    public void Move(Tile tile, (int x, int y) direction)
+    {
+        Set(new Empty(), tile.X, tile.Y);
+        Set(tile, tile.X+direction.x, tile.Y+direction.y);
+    }
 
     public void Tick()
     {

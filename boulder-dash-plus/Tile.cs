@@ -49,15 +49,29 @@ abstract class Tile
 
 interface IBreakable
 {
-    public void Break() { }
+    void Break() { }
 }
 
 interface IKillable
 {
-    public void Kill() { }
+    void Kill() { }
 }
 
 interface IInteractable
 {
-    public void Interact() { }
+    void Interact() { }
+}
+
+interface IPushable
+{
+    bool Push((int x, int y) direction, World world)
+    {
+        if (this is FallingTile { IsFalling: true }) return false;
+
+        Tile self = (Tile)this;
+        if (world[self.X + direction.x, self.Y + direction.y] is not Empty) return false;
+
+        world.Move(self, direction);
+        return true;
+    }
 }
