@@ -34,7 +34,7 @@ class Game : IScreen
         };
     Vector2 GetPlayerCenter() 
     {
-        return new Vector2(player!.X + 0.5f, player.Y + 0.5f) * Tile.Size;
+        return new Vector2(world.Player!.X + 0.5f, world.Player!.Y + 0.5f) * Tile.Size;
     }
 
     LevelPack levelPack;
@@ -42,20 +42,20 @@ class Game : IScreen
 
     World world;
     float timer;
-    Player? player;
 
     public Game(LevelPack levelPack)
     {
         this.levelPack = levelPack;
-        world = new(BuildMap());
+        world = BuildWorld();
     }
 
-    public Tile[,] BuildMap()
+    public World BuildWorld()
     {
         Level level = levelPack.Levels[levelIndex];
         int height = level.Rows.Length;
         int width = level.Rows[0].Length;
 
+        World world = new World();
         Tile[,] map = new Tile[width, height];
 
         for (int y = 0; y < height; y++) 
@@ -67,18 +67,20 @@ class Game : IScreen
                 tile.Y = y;
                 map[x, y] = tile;
 
-                if (tile is Player) player = (Player)tile;
+                if (tile is Player) world.Player = (Player)tile;
             }
         }
 
-        return map;
+        world.Map = map;
+
+        return world;
     }
 
     public void Enter()
     {
         camera = CreateCamera();
 
-        if (player != null)
+        if (world.Player != null)
         {
             camera.Target = GetPlayerCenter();
         }
@@ -88,7 +90,7 @@ class Game : IScreen
 
     public void Update()
     {
-        player?.CheckInput();
+        world.Player?.CheckInput();
 
         timer += Raylib.GetFrameTime();
         if (timer >= TICK)
@@ -100,7 +102,7 @@ class Game : IScreen
         camera.Zoom = GetCameraZoom();
         camera.Offset = GetCameraOffset();
 
-        if (player != null)
+        if (world.Player != null)
         {
             camera.Target = GetPlayerCenter();
         }

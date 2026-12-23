@@ -4,6 +4,8 @@ using Raylib_cs;
 
 class Player : Tile, IKillable
 {
+    public bool IsDead { get; set; } = false;
+
     public Player() : base(Load("player_U1"))
     {
         
@@ -74,14 +76,5 @@ class Player : Tile, IKillable
         {
             ShiftHeld = true;
         }
-    }
-
-    public void Kill ()
-    {
-        System.Console.WriteLine("You died!");
-        // temporary instant restart
-        LevelPack? levelPack = Levels.LoadLevelPack();
-        if (levelPack != null)
-            ScreenManager.SwitchScreen(new Game(levelPack));
     }
 }

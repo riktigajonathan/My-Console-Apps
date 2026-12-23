@@ -2,24 +2,30 @@ namespace boulder_dash_plus;
 
 class World
 {
-    readonly Tile[,] map;
+    public Tile[,] Map = {};
+    public Player? Player { get; set; }
 
-    public World(Tile[,] map)
+    public static T? FindTile<T>(Tile[,] Map) where T : Tile
     {
-        this.map = map;
+        foreach (Tile tile in Map)
+        {
+            if (tile is T match) return match;
+        }
+
+        return null;
     }
     
-    public int Width => map.GetLength(0);
-    public int Height => map.GetLength(1);
+    public int Width => Map.GetLength(0);
+    public int Height => Map.GetLength(1);
 
     public Tile this[int x, int y] =>
-        x >= 0 && x < Width && y >= 0 && y < Height ? map[x, y] : new Brick();
+        x >= 0 && x < Width && y >= 0 && y < Height ? Map[x, y] : new Brick();
 
     public void Set(Tile tile, int x, int y)
     {
         tile.X = x;
         tile.Y = y;
-        map[x, y] = tile;
+        Map[x, y] = tile;
     }
 
     public void Move(Tile tile, int x, int y)
@@ -40,20 +46,22 @@ class World
         {
             for (int x = 0; x < Width; x++)
             {
-                tiles.Add(map[x, y]);
+                tiles.Add(Map[x, y]);
             }
         }
 
         foreach (Tile tile in tiles)
         {
-            if (map[tile.X, tile.Y] == tile)
+            if (Player!.IsDead) return;
+
+            if (Map[tile.X, tile.Y] == tile)
                 tile.Update(this);
         }
     }
 
     public void Draw()
     {
-        foreach (Tile tile in map)
+        foreach (Tile tile in Map)
             tile.Draw();
     }
 }

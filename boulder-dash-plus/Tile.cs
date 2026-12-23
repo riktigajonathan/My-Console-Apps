@@ -54,7 +54,17 @@ interface IBreakable
 
 interface IKillable
 {
-    void Kill() { }
+    bool IsDead { get; set; }
+
+    void Kill()
+    {
+        if (IsDead) return;
+
+        IsDead = true;
+        OnKilled();
+    }
+
+    void OnKilled() { }
 }
 
 interface IInteractable
@@ -70,7 +80,6 @@ interface IPushable
 
         Tile self = (Tile)this;
         if (world[self.X + direction.x, self.Y + direction.y] is not Empty) return false;
-        
         world.Move(self, direction);
         return true;
     }
