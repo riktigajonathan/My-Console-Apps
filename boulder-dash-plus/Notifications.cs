@@ -48,11 +48,12 @@ static class Notifications
         notifications.RemoveAll(notification => notification.IsDead);
     }
 
-    public static void Draw()
+        public static void Draw()
     {
         for (int i = 0; i < notifications.Count; i++)
         {
-            notifications[i].Draw(i * 9);
+            int row = notifications.Count - 1 - i;
+            notifications[i].Draw(row * 9);
         }
     }
 
