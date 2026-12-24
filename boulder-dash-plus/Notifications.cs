@@ -26,9 +26,9 @@ class Notification
         }
     }
 
-    public void Draw()
+    public void Draw(int yOffset = 0)
     {
-        BitmapFont.Draw(text, 0, 0, 1, Color.White);
+        BitmapFont.Draw(text, 0, yOffset, 1, Color.White);
     }
 }
 
@@ -48,9 +48,9 @@ static class Notifications
 
     public static void Draw()
     {
-        foreach (Notification notification in notifications)
+        for (int i = 0; i < notifications.Count; i++)
         {
-            notification.Draw();
+            notifications[i].Draw(i * 9);
         }
     }
 
