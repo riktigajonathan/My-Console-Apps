@@ -138,14 +138,14 @@ class Game : IScreen
             delay--;
             
         // level switcher
-        if (Raylib.IsKeyPressed(KeyboardKey.PageUp))
+        if (Raylib.IsKeyPressed(KeyboardKey.K))
         {
             levelIndex = levelIndex < LAST_LEVEL ? levelIndex + 1 : 1;
             Notifications.Add($"Level switched to {levelIndex}", 1.4f);
             lives = 5;
             Restart();
         }
-        if (Raylib.IsKeyPressed(KeyboardKey.PageDown))
+        if (Raylib.IsKeyPressed(KeyboardKey.J))
         {
             levelIndex = levelIndex > 1 ? levelIndex - 1 : LAST_LEVEL;
             Notifications.Add($"Level switched to {levelIndex}", 1.4f);
@@ -157,7 +157,7 @@ class Game : IScreen
         {
             UpdateDeath();
         }
-        else if (Raylib.IsKeyPressed(KeyboardKey.F10))
+        else if (Raylib.IsKeyPressed(KeyboardKey.F10) || Raylib.IsKeyPressed(KeyboardKey.R))
         {
             LoseLife();
         }
