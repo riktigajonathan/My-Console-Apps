@@ -41,10 +41,9 @@ static class Notifications
         foreach (Notification notification in notifications)
         {
             notification.Update();
-
-            if (notification.IsDead)
-                notifications.Remove(notification);
         }
+
+        notifications.RemoveAll(notification => notification.IsDead);
     }
 
     public static void Draw()
