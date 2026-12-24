@@ -130,8 +130,24 @@ class Game : IScreen
         timer += Raylib.GetFrameTime();
 
         int typed = Raylib.GetCharPressed();
-        if (typed == '-') delay++;
-        if (typed == '+' && delay > 2) delay--;
+        if (typed == '-') 
+            delay++;
+        if (typed == '+' && delay > 2) 
+            delay--;
+            
+        // level switcher
+        if (Raylib.IsKeyPressed(KeyboardKey.PageUp))
+        {
+            levelIndex = levelIndex < LAST_LEVEL ? levelIndex + 1 : 1;
+            lives = 5;
+            Restart();
+        }
+        if (Raylib.IsKeyPressed(KeyboardKey.PageDown))
+        {
+            levelIndex = levelIndex > 1 ? levelIndex - 1 : LAST_LEVEL;
+            lives = 5;
+            Restart();
+        }
 
         if (world.Player!.IsDead)
         {
