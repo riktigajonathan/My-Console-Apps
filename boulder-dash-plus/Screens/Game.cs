@@ -129,6 +129,8 @@ class Game : IScreen
         flash -= Raylib.GetFrameTime();
         timer += Raylib.GetFrameTime();
 
+        Notifications.Update();
+
         int typed = Raylib.GetCharPressed();
         if (typed == '-') 
             delay++;
@@ -139,12 +141,14 @@ class Game : IScreen
         if (Raylib.IsKeyPressed(KeyboardKey.PageUp))
         {
             levelIndex = levelIndex < LAST_LEVEL ? levelIndex + 1 : 1;
+            Notifications.Add($"Level switched to {levelIndex}", 1.4f);
             lives = 5;
             Restart();
         }
         if (Raylib.IsKeyPressed(KeyboardKey.PageDown))
         {
             levelIndex = levelIndex > 1 ? levelIndex - 1 : LAST_LEVEL;
+            Notifications.Add($"Level switched to {levelIndex}", 1.4f);
             lives = 5;
             Restart();
         }
@@ -235,6 +239,8 @@ class Game : IScreen
         BitmapFont.Draw($"{world.Diamonds}", 88, 193, 1, yellow);
         BitmapFont.Draw("av", 120, 193, 1, cyan);
         BitmapFont.Draw($"{world.DiamondsRequired}", 144, 193, 1, yellow);
+
+        Notifications.Draw();
 
         // keys you are holding
         string[] keyNames = { "icon_key_white", "icon_key_red", "icon_key_green" };
