@@ -8,19 +8,21 @@ class Notification
 
     string text;
     float lifeTime;
+    float timer;
 
     public Notification(string text, float lifeTime)
     {
         this.text = text;
         this.lifeTime = lifeTime;
+        this.timer = lifeTime;
     }
 
     public void Update()
     {
         if (IsDead) return;
 
-        lifeTime -= Raylib.GetFrameTime();
-        if (lifeTime <= 0)
+        timer -= Raylib.GetFrameTime();
+        if (timer <= 0)
         {
             IsDead = true;
         }
@@ -28,7 +30,7 @@ class Notification
 
     public void Draw(int yOffset = 0)
     {
-        BitmapFont.Draw(text, 0, yOffset, 1, Color.White);
+        BitmapFont.Draw(text, 0, yOffset, 1, Raylib.ColorAlpha(Color.White, timer/lifeTime));
     }
 }
 
