@@ -14,9 +14,9 @@ class World
     // monsters move in the order they are found at load: column by column
     private readonly List<Monster> green = new();
     private readonly List<Monster> red = new();
-    private readonly List<Monster> purple = new();
+    private readonly List<Monster> pink = new();
     private readonly List<Spark> sparks = new();
-    private bool purpleTurn = true;
+    private bool pinkTurn = true;
 
     public static T? FindTile<T>(Tile[,] Map) where T : Tile
     {
@@ -65,7 +65,7 @@ class World
 
                 if (monster.Kind == MonsterKind.Green) green.Add(monster);
                 else if (monster.Kind == MonsterKind.Red) red.Add(monster);
-                else purple.Add(monster);
+                else pink.Add(monster);
             }
         }
     }
@@ -78,7 +78,7 @@ class World
         Player!.Act(this);
         if (LevelComplete) return;
 
-        MovePurple();
+        MovePink();
         Physics();
         MoveMonsters(green);
         MoveMonsters(red);
@@ -86,10 +86,10 @@ class World
         if (!Player.IsDead) Player.Commit(this);
     }
 
-    public void MovePurple()
+    public void MovePink()
     {
-        if (purpleTurn) MoveMonsters(purple);
-        purpleTurn = !purpleTurn;
+        if (pinkTurn) MoveMonsters(pink);
+        pinkTurn = !pinkTurn;
     }
 
     public void MoveGreenAndRed()

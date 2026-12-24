@@ -186,7 +186,7 @@ class Game : IScreen
             timer = 0;
             world.AgeSparks();
             world.MoveGreenAndRed();
-            world.MovePurple();
+            world.MovePink();
         }
 
         if (Raylib.GetKeyPressed() != 0) LoseLife();
