@@ -46,7 +46,7 @@ class Game : IScreen
     );
 
     LevelPack levelPack;
-    int levelIndex = 0;
+    int levelIndex;
     int lives = 5;
 
     World world;
@@ -54,7 +54,7 @@ class Game : IScreen
     float flash;
     bool deathSeen;
 
-    public Game(LevelPack levelPack, int levelIndex = 0)
+    public Game(LevelPack levelPack, int levelIndex = 1)
     {
         this.levelPack = levelPack;
         this.levelIndex = levelIndex;
