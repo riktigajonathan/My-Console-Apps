@@ -132,23 +132,29 @@ class Game : IScreen
         Notifications.Update();
 
         int typed = Raylib.GetCharPressed();
-        if (typed == '-') 
+        if (typed == '-')
+        {
             delay++;
-        if (typed == '+' && delay > 2) 
+            Notifications.Add($"Speed set to {Math.Round(2.0/delay, 2)}x", 1.8f);
+        } 
+        if (typed == '+' && delay > 2)
+        {
             delay--;
-            
+            Notifications.Add($"Speed set to {Math.Round(2.0/delay, 2)}x", 1.8f);
+        }
+        
         // level switcher
         if (Raylib.IsKeyPressed(KeyboardKey.K))
         {
             levelIndex = levelIndex < LAST_LEVEL ? levelIndex + 1 : 1;
-            Notifications.Add($"Level switched to {levelIndex}", 1.4f);
+            Notifications.Add($"Level switched to {levelIndex}", 1.8f);
             lives = 5;
             Restart();
         }
         if (Raylib.IsKeyPressed(KeyboardKey.J))
         {
             levelIndex = levelIndex > 1 ? levelIndex - 1 : LAST_LEVEL;
-            Notifications.Add($"Level switched to {levelIndex}", 1.4f);
+            Notifications.Add($"Level switched to {levelIndex}", 1.8f);
             lives = 5;
             Restart();
         }
